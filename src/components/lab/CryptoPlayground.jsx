@@ -1,0 +1,15 @@
+import { useRef, useState } from 'react';
+import useToast from '../../hooks/useToast';
+import { digestDemo, hmacDemo, createDemoKey, deriveDemo } from '../../services/securityLab';
+export default function CryptoPlayground(){
+  const {notify}=useToast();const lock=useRef(false),key=useRef(null);
+  const [text,setText]=useState('mensaje de demostración'),[mode,setMode]=useState('sha'),[output,setOutput]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  async function run(){if(lock.current)return;lock.current=true;setBusy(true);setOutput(null);setError('');const start=performance.now();try{let data;if(mode==='sha')data={hash:await digestDemo(text)};else if(mode==='hmac'){key.current??=await createDemoKey();data={hash:await hmacDemo(text,key.current)};}else data=await deriveDemo(text);setOutput({...data,mode,ms:performance.now()-start});}catch(err){setError(err.message);}finally{lock.current=false;setBusy(false);}}
+  async function copy(){try{await navigator.clipboard.writeText(output.hash);notify({type:'success',title:'Resultado copiado',scope:'security'});}catch{notify({type:'warning',title:'No se pudo copiar',scope:'security'});}}
+  return <section className="jd-lab-panel jd-sec-panel" aria-labelledby="sec-crypto"><div className="jd-lab-panel-head"><h2 id="sec-crypto">Hashing &amp; Cryptography</h2><span className="jd-lab-meta">WEB CRYPTO</span></div><p className="jd-sec-description">Calcula hashes y derivaciones reales. Usa exclusivamente texto ficticio.</p>
+    <div className="jd-sec-tabs">{[['sha','SHA-256'],['hmac','HMAC-SHA256'],['pbkdf','PBKDF2']].map(([id,label])=><button type="button" key={id} disabled={busy} aria-pressed={mode===id} onClick={()=>{setMode(id);setOutput(null);setError('');}}>{label}</button>)}</div>
+    <p className="jd-lab-small jd-lab-muted">{mode==='sha'?'Hash determinista sin clave: no sirve por sí solo para almacenar contraseñas.':mode==='hmac'?'Autenticación de mensajes con clave temporal; el mismo mensaje y clave producen la misma etiqueta.':'Derivación PBKDF2-HMAC-SHA256: 600.000 iteraciones y salt aleatorio de 16 bytes por ejecución; no es una receta universal de almacenamiento.'}</p>
+    <label>Texto ficticio<textarea rows={3} maxLength={4096} disabled={busy} value={text} onChange={e=>{setText(e.target.value);setOutput(null);}}/></label><div className="jd-sec-actions"><button className="jd-primary" disabled={busy} onClick={()=>void run()}>{busy?'Calculando…':'Calcular'}</button>{output&&<button className="jd-secondary" onClick={()=>void copy()}>Copiar resultado</button>}</div>{error&&<p className="jd-lab-error" role="alert">{error}</p>}
+    {output&&<div role="status"><pre className="jd-sec-output">{output.hash}</pre>{output.salt&&<><span className="jd-lab-meta">SALT / {output.iterations.toLocaleString('es-CL')} ITERACIONES</span><pre className="jd-sec-output">{output.salt}</pre></>}<p className="jd-lab-small">Duración local: {output.ms.toFixed(2)} ms (incluye operaciones de preparación y espera).</p></div>}
+  </section>;
+}

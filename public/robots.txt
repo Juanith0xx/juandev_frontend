@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://www.tudominio.cl/sitemap.xml
+Sitemap: http://localhost:5173/sitemap.xml

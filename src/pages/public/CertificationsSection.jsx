@@ -1,720 +1,182 @@
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useEffect, useState } from 'react';
+import { getPublicCertifications } from '../../services/certificationsService';
 
-import {
-  getPublicCertifications,
-} from "../../services/certificationsService";
+const dateFormatter = new Intl.DateTimeFormat('es-CL', {
+  month: 'long', year: 'numeric', timeZone: 'UTC',
+});
 
-function CertificationsSection() {
-  const [certifications, setCertifications] =
-    useState([]);
+function safeUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const url = new URL(value, window.location.origin);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
 
-  const [loading, setLoading] =
-    useState(true);
+function formatDate(value) {
+  const date = new Date(value);
+  return value && Number.isFinite(date.getTime()) ? dateFormatter.format(date) : '';
+}
 
-  const [error, setError] =
-    useState("");
+function normalize(record, index) {
+  const title = record.title || record.name || record.certification_name || 'Certificación';
+  const institution = record.issuer || record.institution || record.organization || record.issued_by || '';
+  const description = record.description || '';
+  const issued = record.issue_date || record.issued_at || record.date_issued || record.date;
+  const date = issued || record.created_at || null;
+  const text = `${title} ${description}`;
+  const isMern = /\bmern\b/i.test(text) || ['mongodb', 'express', 'react', 'node'].every(tech => text.toLowerCase().includes(tech));
+  const isMit = /\bmit\b|massachusetts institute of technology/i.test(institution);
+  return {
+    key: record.id ?? `${title}-${index}`,
+    title, institution, description, date, dateLabel: issued ? 'Emisión' : 'Registro',
+    credentialId: record.credential_id || record.credential_code || record.certificate_code || record.code || '',
+    credentialUrl: safeUrl(record.credential_url || record.verification_url || record.certificate_url || record.url),
+    image: safeUrl(record.image_url || record.logo_url || record.image || record.logo),
+    isMern, isMit,
+  };
+}
 
-  /* ============================================
-     CARGAR CERTIFICACIONES
-  ============================================ */
+function timestamp(value) {
+  const result = new Date(value || 0).getTime();
+  return Number.isFinite(result) ? result : 0;
+}
 
-  useEffect(() => {
-    const loadCertifications = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const data =
-          await getPublicCertifications();
-
-        const list =
-          data?.certifications ||
-          data?.data ||
-          (Array.isArray(data)
-            ? data
-            : []);
-
-        const activeCertifications =
-          list.filter(
-            (certification) =>
-              certification.is_active !== false &&
-              certification.is_published !== false
-          );
-
-        setCertifications(
-          activeCertifications
-        );
-      } catch (error) {
-        console.error(
-          "Error cargando certificaciones:",
-          error
-        );
-
-        setError(
-          "No fue posible cargar las certificaciones."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadCertifications();
-  }, []);
-
-  /* ============================================
-     ORDENAR POR FECHA
-  ============================================ */
-
-  const orderedCertifications =
-    useMemo(() => {
-      return [...certifications].sort(
-        (a, b) => {
-          const dateA =
-            getCertificationDate(a);
-
-          const dateB =
-            getCertificationDate(b);
-
-          return (
-            new Date(dateB || 0) -
-            new Date(dateA || 0)
-          );
-        }
-      );
-    }, [certifications]);
-
+function CredentialIcon({ size = 24 }) {
   return (
-    <section
-      id="certificaciones"
-      className="
-        theme-section
-        theme-border
-        border-t
-        py-24
-        sm:py-28
-      "
-    >
-      <div
-        className="
-          mx-auto
-          max-w-7xl
-          px-6
-          lg:px-8
-        "
-      >
-        {/* ============================================
-            HEADER
-        ============================================ */}
-
-        <div
-          className="
-            flex
-            flex-col
-            gap-6
-            sm:flex-row
-            sm:items-end
-            sm:justify-between
-          "
-        >
-          <div>
-            <p
-              className="
-                text-xs
-                font-semibold
-                uppercase
-                tracking-[0.22em]
-                theme-eyebrow
-              "
-            >
-              Formación continua
-            </p>
-
-            <h2
-              className="
-                mt-4
-                text-3xl
-                font-semibold
-                tracking-[-0.04em]
-                theme-title
-                sm:text-4xl
-              "
-            >
-              Certificaciones
-            </h2>
-
-            <p
-              className="
-                mt-5
-                max-w-xl
-                text-sm
-                leading-7
-                theme-text
-                sm:text-base
-              "
-            >
-              Certificaciones y formación
-              complementaria que respaldan
-              conocimientos técnicos y
-              profesionales.
-            </p>
-          </div>
-
-          {!loading &&
-            !error &&
-            certifications.length > 0 && (
-              <div
-                className="
-                  text-sm
-                  theme-muted
-                "
-              >
-                {certifications.length}{" "}
-                {certifications.length === 1
-                  ? "certificación"
-                  : "certificaciones"}
-              </div>
-            )}
-        </div>
-
-        {/* ============================================
-            CARGANDO
-        ============================================ */}
-
-        {loading && (
-          <CertificationsSkeleton />
-        )}
-
-        {/* ============================================
-            ERROR
-        ============================================ */}
-
-        {!loading && error && (
-          <div
-            className="
-              mt-12
-              rounded-2xl
-              border
-              theme-card
-              p-7
-              text-sm
-              theme-text
-            "
-          >
-            {error}
-          </div>
-        )}
-
-        {/* ============================================
-            SIN CERTIFICACIONES
-        ============================================ */}
-
-        {!loading &&
-          !error &&
-          orderedCertifications.length ===
-            0 && (
-            <div
-              className="
-                mt-12
-                rounded-2xl
-                border
-                theme-card
-                p-7
-              "
-            >
-              <p
-                className="
-                  text-sm
-                  theme-text
-                "
-              >
-                Próximamente se publicarán
-                certificaciones.
-              </p>
-            </div>
-          )}
-
-        {/* ============================================
-            GRID
-        ============================================ */}
-
-        {!loading &&
-          !error &&
-          orderedCertifications.length >
-            0 && (
-            <div
-              className="
-                mt-12
-                grid
-                gap-4
-                md:grid-cols-2
-                xl:grid-cols-3
-              "
-            >
-              {orderedCertifications.map(
-                (
-                  certification,
-                  index
-                ) => (
-                  <CertificationCard
-                    key={
-                      certification.id ||
-                      `${certification.title}-${index}`
-                    }
-                    certification={
-                      certification
-                    }
-                    number={index + 1}
-                  />
-                )
-              )}
-            </div>
-          )}
-      </div>
-    </section>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="17" height="12" rx="2" />
+      <path d="M7.5 7.5h9M7.5 10.5h5M9 15.5v5l3-1.6 3 1.6v-5" />
+    </svg>
   );
 }
 
-/* ============================================
-   CARD
-============================================ */
+function ArrowIcon() {
+  return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg>;
+}
 
-function CertificationCard({
-  certification,
-  number,
-}) {
-  const title =
-    certification.title ||
-    certification.name ||
-    certification.certification_name ||
-    "Certificación";
-
-  const institution =
-    certification.issuer ||
-    certification.institution ||
-    certification.organization ||
-    certification.issued_by ||
-    "";
-
-  const date =
-    getCertificationDate(
-      certification
-    );
-
-  const credentialId =
-    certification.credential_id ||
-    certification.credential_code ||
-    certification.certificate_code ||
-    certification.code ||
-    "";
-
-  const credentialUrl =
-    certification.credential_url ||
-    certification.verification_url ||
-    certification.certificate_url ||
-    certification.url ||
-    "";
-
-  const image =
-    certification.image_url ||
-    certification.logo_url ||
-    certification.image ||
-    certification.logo ||
-    null;
-
-  const description =
-    certification.description ||
-    "";
-
+function CredentialImage({ image, large = false }) {
+  const [failed, setFailed] = useState(false);
   return (
-    <article
-      className="
-        group
-        relative
-        flex
-        min-h-[350px]
-        flex-col
-        overflow-hidden
-        rounded-[1.5rem]
-        border
-        theme-card-hover
-        p-7
-        transition-all
-        duration-300
-        hover:-translate-y-1
-      "
-    >
-      {/* NÚMERO */}
+    <div className={`jd-credential-image${large ? ' jd-credential-image-large' : ''}${image && !failed ? ' has-image' : ''}`}>
+      {image && !failed ? (
+        <img src={image} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      ) : <CredentialIcon size={large ? 54 : 23} />}
+    </div>
+  );
+}
 
-      <div
-        className="
-          flex
-          items-start
-          justify-between
-          gap-4
-        "
-      >
-        {/* LOGO / ICONO */}
+function CredentialLink({ item }) {
+  return item.credentialUrl ? (
+    <a className="jd-credential-link" href={item.credentialUrl} target="_blank" rel="noopener noreferrer" aria-label={`Ver credencial de ${item.title} (abre en otra pestaña)`}>
+      Ver credencial <ArrowIcon />
+    </a>
+  ) : <span className="jd-credential-unavailable">Sin enlace de verificación publicado</span>;
+}
 
-        <div
-          className="
-            flex
-            h-14
-            w-14
-            shrink-0
-            items-center
-            justify-center
-            overflow-hidden
-            rounded-xl
-            border
-            border-[var(--theme-border)]
-            bg-[var(--theme-bg-secondary)]
-          "
-        >
-          {image ? (
-            <img
-              src={image}
-              alt={institution || title}
-              className="
-                h-full
-                w-full
-                object-contain
-                p-2
-              "
-            />
-          ) : (
-            <CertificateIcon />
-          )}
-        </div>
+function CredentialMetadata({ item }) {
+  const date = formatDate(item.date);
+  if (!date && !item.credentialId) return null;
+  return (
+    <dl className="jd-credential-metadata">
+      {date && <div><dt>{item.dateLabel}</dt><dd>{date}</dd></div>}
+      {item.credentialId && <div><dt>ID de credencial</dt><dd className="jd-credential-id">{item.credentialId}</dd></div>}
+    </dl>
+  );
+}
 
-        <span
-          className="
-            text-xs
-            font-medium
-            theme-accent
-          "
-        >
-          {String(number).padStart(
-            2,
-            "0"
-          )}
-        </span>
+function FeaturedCredential({ item }) {
+  return (
+    <article className="jd-credential-featured">
+      <div className="jd-credential-featured-main">
+        <div className="jd-credential-kicker"><span className="jd-credential-dot" /> CREDENCIAL DESTACADA</div>
+        {item.institution && <p className="jd-credential-issuer">{item.institution}</p>}
+        <h3>{item.title}</h3>
+        {item.description && <p className="jd-credential-description">{item.description}</p>}
+        {item.isMern && (
+          <ul className="jd-credential-skills" aria-label="Tecnologías del stack MERN">
+            {['MongoDB', 'Express', 'React', 'Node.js'].map(tech => <li key={tech}>{tech}</li>)}
+          </ul>
+        )}
+        <div className="jd-credential-featured-action"><CredentialLink item={item} /></div>
       </div>
-
-      {/* INFORMACIÓN */}
-
-      <div className="mt-8">
-        {institution && (
-          <p
-            className="
-              text-xs
-              font-medium
-              uppercase
-              tracking-[0.14em]
-              theme-eyebrow
-            "
-          >
-            {institution}
-          </p>
-        )}
-
-        <h3
-          className="
-            mt-3
-            text-xl
-            font-semibold
-            leading-7
-            tracking-[-0.03em]
-            theme-title
-          "
-        >
-          {title}
-        </h3>
-
-        {date && (
-          <p
-            className="
-              mt-3
-              text-xs
-              theme-muted
-            "
-          >
-            Emitida en{" "}
-            {formatCertificationDate(
-              date
-            )}
-          </p>
-        )}
-
-        {description && (
-          <p
-            className="
-              mt-5
-              line-clamp-3
-              text-sm
-              leading-7
-              theme-text
-            "
-          >
-            {description}
-          </p>
-        )}
-      </div>
-
-      {/* FOOTER */}
-
-      <div className="mt-auto pt-8">
-        {credentialId && (
-          <div
-            className="
-              mb-5
-              border-t
-              border-[var(--theme-border)]
-              pt-5
-            "
-          >
-            <p
-              className="
-                text-[10px]
-                font-medium
-                uppercase
-                tracking-[0.15em]
-                theme-subtle
-              "
-            >
-              ID credencial
-            </p>
-
-            <p
-              className="
-                mt-1.5
-                truncate
-                text-xs
-                theme-muted
-              "
-            >
-              {credentialId}
-            </p>
-          </div>
-        )}
-
-        {credentialUrl ? (
-          <a
-            href={credentialUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="
-              inline-flex
-              items-center
-              gap-3
-              text-sm
-              font-semibold
-              theme-link
-              transition-colors
-              duration-300
-            "
-          >
-            Ver credencial
-
-            <span
-              className="
-                transition-transform
-                duration-300
-                group-hover:translate-x-1
-              "
-            >
-              ↗
-            </span>
-          </a>
-        ) : (
-          <span
-            className="
-              text-xs
-              theme-subtle
-            "
-          >
-            Certificación profesional
-          </span>
-        )}
+      <div className="jd-credential-featured-side">
+        <span className="jd-credential-caption">FORMACIÓN PROFESIONAL</span>
+        <CredentialImage key={item.image} image={item.image} large />
+        <CredentialMetadata item={item} />
       </div>
     </article>
   );
 }
 
-/* ============================================
-   ICONO
-============================================ */
-
-function CertificateIcon() {
+function CertificationCard({ item, index }) {
   return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      className="theme-muted"
-      aria-hidden="true"
-    >
-      <path
-        d="
-          M6 3.75h12
-          a1.5 1.5 0 0 1
-          1.5 1.5v9
-          a1.5 1.5 0 0 1
-          -1.5 1.5H6
-          a1.5 1.5 0 0 1
-          -1.5-1.5v-9
-          A1.5 1.5 0 0 1
-          6 3.75Z
-        "
-      />
-
-      <path d="M8 8h8" />
-      <path d="M8 11h5" />
-
-      <path
-        d="
-          M9 15.75v4.5l3-1.5
-          3 1.5v-4.5
-        "
-      />
-    </svg>
+    <article className="jd-credential-card">
+      <div className="jd-credential-card-top">
+        <CredentialImage key={item.image} image={item.image} />
+        <span className="jd-credential-caption">{String(index).padStart(2, '0')}</span>
+      </div>
+      {item.institution && <p className="jd-credential-issuer">{item.institution}</p>}
+      <h3>{item.title}</h3>
+      {item.description && <p className="jd-credential-description">{item.description}</p>}
+      <div className="jd-credential-card-bottom">
+        <CredentialMetadata item={item} />
+        <CredentialLink item={item} />
+      </div>
+    </article>
   );
 }
 
-/* ============================================
-   FECHA
-============================================ */
+export default function CertificationsSection() {
+  const [state, setState] = useState({ loading: true, error: '', items: [] });
 
-function getCertificationDate(
-  certification
-) {
+  useEffect(() => {
+    let active = true;
+    getPublicCertifications().then(data => {
+      const list = [data?.certifications, data?.data, data].find(Array.isArray) || [];
+      const items = list.filter(item => item && item.is_active !== false && item.is_published !== false)
+        .map(normalize).sort((a, b) => timestamp(b.date) - timestamp(a.date));
+      if (active) setState({ loading: false, error: '', items });
+    }).catch(error => {
+      if (!active) return;
+      console.error('Error cargando certificaciones:', error);
+      setState({ loading: false, error: 'No fue posible cargar las certificaciones.', items: [] });
+    });
+    return () => { active = false; };
+  }, []);
+
+  const { loading, error, items } = state;
+  // Priorizar MERN emitida por MIT (si consta en la API); nunca inventar una credencial.
+  const featured = items.find(item => item.isMern && item.isMit) || items.find(item => item.isMern) || items[0];
+  const remaining = items.filter(item => item !== featured);
+
   return (
-    certification.issue_date ||
-    certification.issued_at ||
-    certification.date_issued ||
-    certification.date ||
-    certification.created_at ||
-    null
-  );
-}
-
-function formatCertificationDate(
-  date
-) {
-  if (!date) {
-    return "";
-  }
-
-  try {
-    return new Intl.DateTimeFormat(
-      "es-CL",
-      {
-        month: "long",
-        year: "numeric",
-      }
-    ).format(new Date(date));
-  } catch {
-    return "";
-  }
-}
-
-/* ============================================
-   SKELETON
-============================================ */
-
-function CertificationsSkeleton() {
-  return (
-    <div
-      className="
-        mt-12
-        grid
-        gap-4
-        md:grid-cols-2
-        xl:grid-cols-3
-      "
-    >
-      {[1, 2, 3].map(
-        (item) => (
-          <div
-            key={item}
-            className="
-              min-h-[350px]
-              animate-pulse
-              rounded-[1.5rem]
-              border
-              theme-card
-              p-7
-            "
-          >
-            <div
-              className="
-                h-14
-                w-14
-                rounded-xl
-                bg-[var(--theme-border-strong)]
-              "
-            />
-
-            <div
-              className="
-                mt-8
-                h-3
-                w-28
-                rounded
-                bg-[var(--theme-border)]
-              "
-            />
-
-            <div
-              className="
-                mt-4
-                h-6
-                w-4/5
-                rounded
-                bg-[var(--theme-border-strong)]
-              "
-            />
-
-            <div
-              className="
-                mt-3
-                h-3
-                w-32
-                rounded
-                bg-[var(--theme-border)]
-              "
-            />
-
-            <div
-              className="
-                mt-8
-                h-3
-                w-full
-                rounded
-                bg-[var(--theme-border)]
-              "
-            />
-
-            <div
-              className="
-                mt-2
-                h-3
-                w-3/4
-                rounded
-                bg-[var(--theme-border)]
-              "
-            />
+    <section id="certificaciones" className="jd-credentials-section" aria-labelledby="jd-credentials-heading" aria-busy={loading}>
+      <div className="jd-container">
+        <div className="jd-credentials-index"><span>05 / CREDENCIALES</span><span>FORMACIÓN CONTINUA</span></div>
+        <header className="jd-credentials-header">
+          <div>
+            <p className="jd-credential-caption">CONOCIMIENTO APLICADO</p>
+            <h2 id="jd-credentials-heading">Certificaciones <span>y formación.</span></h2>
+            <p className="jd-credentials-intro">Credenciales que respaldan mi desarrollo profesional en software, arquitectura e integraciones.</p>
           </div>
-        )
-      )}
-    </div>
+          {!loading && !error && items.length > 0 && <div className="jd-credentials-count"><strong>{String(items.length).padStart(2, '0')}</strong><span>{items.length === 1 ? 'CREDENCIAL PUBLICADA' : 'CREDENCIALES PUBLICADAS'}</span></div>}
+        </header>
+        {loading && <div className="jd-credentials-message" role="status">Cargando credenciales…<div className="jd-credentials-skeleton" aria-hidden="true" /></div>}
+        {!loading && error && <div className="jd-credentials-message" role="alert">{error}</div>}
+        {!loading && !error && !featured && <div className="jd-credentials-message">Próximamente se publicarán certificaciones.</div>}
+        {!loading && !error && featured && <FeaturedCredential item={featured} />}
+        {!loading && !error && remaining.length > 0 && (
+          <div className="jd-credentials-more">
+            <div className="jd-credentials-more-heading"><h3>Formación complementaria</h3><span>{String(remaining.length).padStart(2, '0')}</span></div>
+            <div className="jd-credentials-grid">
+              {remaining.map((item, index) => <CertificationCard key={item.key} item={item} index={index + 2} />)}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
-
-export default CertificationsSection;

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import {
   Route,
   Routes,
@@ -24,6 +25,21 @@ import CertificationsAdminPage from "../pages/admin/CertificationsAdminPage";
 import ServicesAdminPage from "../pages/admin/ServicesAdminPage";
 import ConsultingServicesAdminPage from "../pages/admin/ConsultingAdminPage";
 import AvailabilityAdminPage from "../pages/admin/AvailabilityAdminPage";
+
+const EngineeringLabPage = lazy(() => import("../pages/public/EngineeringLabPage"));
+const ApiPlaygroundPage = lazy(() => import("../pages/public/lab/ApiPlaygroundPage"));
+
+const SqlPlaygroundPage = lazy(() => import("../pages/public/lab/SqlPlaygroundPage"));
+const ArchitectureExplorerPage = lazy(() => import("../pages/public/lab/ArchitectureExplorerPage"));
+const AlgorithmVisualizerPage = lazy(() => import("../pages/public/lab/AlgorithmVisualizerPage"));
+
+const PerformanceLabPage = lazy(() => import("../pages/public/lab/PerformanceLabPage"));
+
+const SecurityLabPage = lazy(() => import("../pages/public/lab/SecurityLabPage"));
+
+function LabRoute({ children }) {
+  return <Suspense fallback={<div className="jd-lab-loading" role="status">Cargando laboratorio…</div>}>{children}</Suspense>;
+}
 
 function AppRouter() {
   return (
@@ -55,6 +71,13 @@ function AppRouter() {
             <ProjectDetailPage />
           }
         />
+        <Route path="/lab" element={<LabRoute><EngineeringLabPage /></LabRoute>} />
+        <Route path="/lab/api" element={<LabRoute><ApiPlaygroundPage /></LabRoute>} />
+        <Route path="/lab/sql" element={<LabRoute><SqlPlaygroundPage /></LabRoute>} />
+        <Route path="/lab/architecture" element={<LabRoute><ArchitectureExplorerPage /></LabRoute>} />
+        <Route path="/lab/algorithms" element={<LabRoute><AlgorithmVisualizerPage /></LabRoute>} />
+        <Route path="/lab/performance" element={<LabRoute><PerformanceLabPage /></LabRoute>} />
+        <Route path="/lab/security" element={<LabRoute><SecurityLabPage /></LabRoute>} />
       </Route>
 
       <Route

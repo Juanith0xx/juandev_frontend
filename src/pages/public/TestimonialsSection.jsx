@@ -1,522 +1,61 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-
-import {
-  createPublicTestimonial,
-  getPublicTestimonials,
-} from "../../services/testimonialsPublicService";
-
-/* ============================================
-   INITIAL FORM
-============================================ */
+import { useEffect, useRef, useState } from "react";
+import { createPublicTestimonial, getPublicTestimonials } from "../../services/testimonialsPublicService";
+import "../../styles/showcase.css";
+import useToast from "../../hooks/useToast";
+import BottomSheet from "../../components/ui/BottomSheet";
 
 const INITIAL_FORM = {
-  client_name: "",
-  company_name: "",
-  position: "",
-  project_name: "",
-  review: "",
-  rating: 5,
-  linkedin_url: "",
-  website_url: "",
-  consent_to_publish: false,
+  client_name: "", company_name: "", position: "", project_name: "", review: "", rating: 5,
+  linkedin_url: "", website_url: "", consent_to_publish: false,
 };
 
-/* ============================================
-   SECTION
-============================================ */
-
 function TestimonialsSection() {
-  const [
-    testimonials,
-    setTestimonials,
-  ] = useState([]);
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-  const [modalOpen, setModalOpen] =
-    useState(false);
-
-  const loadTestimonials =
-    useCallback(async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const data =
-          await getPublicTestimonials();
-
-        setTestimonials(
-          Array.isArray(
-            data?.testimonials
-          )
-            ? data.testimonials
-            : []
-        );
-      } catch (error) {
-        console.error(
-          "Error cargando testimonios:",
-          error
-        );
-
-        setError(
-          error.response?.data
-            ?.message ||
-            "No fue posible cargar los testimonios."
-        );
-      } finally {
-        setLoading(false);
-      }
-    }, []);
-
+  const [testimonials, setTestimonials] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [index, setIndex] = useState(0);
+  const touchStart = useRef(null);
   useEffect(() => {
-    loadTestimonials();
-  }, [loadTestimonials]);
-
-  const featuredTestimonials =
-    useMemo(() => {
-      return testimonials.slice(
-        0,
-        6
-      );
-    }, [testimonials]);
-
-  return (
-    <section
-      id="testimonios"
-      className="
-        relative
-        overflow-hidden
-        theme-page
-        theme-border
-        border-y
-        py-24
-        sm:py-28
-      "
-    >
-      {/* ambient glow */}
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          left-1/2
-          top-1/2
-          h-[600px]
-          w-[600px]
-          -translate-x-1/2
-          -translate-y-1/2
-          rounded-full
-          bg-[var(--theme-accent-soft)]
-          blur-[140px]
-        "
-      />
-
-      <div
-        className="
-          relative
-          z-10
-          mx-auto
-          w-full
-          max-w-7xl
-          px-6
-          lg:px-8
-        "
-      >
-        {/* ========================================
-            HEADER
-        ======================================== */}
-
-        <div
-          className="
-            flex
-            flex-col
-            gap-8
-            lg:flex-row
-            lg:items-end
-            lg:justify-between
-          "
-        >
-          <div className="max-w-3xl">
-            <p
-              className="
-                text-xs
-                font-semibold
-                uppercase
-                tracking-[0.2em]
-                theme-eyebrow
-              "
-            >
-              Testimonios
-            </p>
-
-            <h2
-              className="
-                mt-4
-                text-4xl
-                font-semibold
-                tracking-[-0.045em]
-                theme-title
-                sm:text-5xl
-              "
-            >
-              Lo que dicen mis clientes
-            </h2>
-
-            <p
-              className="
-                mt-5
-                max-w-2xl
-                text-base
-                leading-8
-                theme-text
-              "
-            >
-              Experiencias reales de
-              personas y empresas con
-              las que he trabajado.
-              Cada testimonio es
-              revisado antes de
-              publicarse.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() =>
-              setModalOpen(true)
-            }
-            className="
-              inline-flex
-              w-fit
-              items-center
-              justify-center
-              gap-3
-              theme-btn-primary
-              rounded-xl
-              px-5
-              py-3.5
-              text-sm
-              font-semibold
-              transition
-            "
-          >
-            Dejar un testimonio
-
-            <span
-              aria-hidden="true"
-            >
-              →
-            </span>
-          </button>
+    let active = true;
+    getPublicTestimonials().then(data => {
+      const list = Array.isArray(data?.testimonials) ? data.testimonials : Array.isArray(data) ? data : null;
+      if (!list) throw new Error("Formato de testimonios no válido");
+      if (active) setTestimonials(list.filter(t => t && t.consent_to_publish !== false && t.is_published !== false && t.is_approved !== false));
+    }).catch(() => { if (active) setError("No fue posible cargar los testimonios."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [attempt]);
+  const count = testimonials.length;
+  const currentIndex = count ? index % count : 0;
+  const current = testimonials[currentIndex];
+  const move = direction => { if (count > 1) setIndex(i => (i + direction + count) % count); };
+  const openForm = () => setModalOpen(true);
+  return <section id="testimonios" className="jd-showcase jd-reference-section" aria-labelledby="jd-reference-title">
+    <div className="jd-showcase-container">
+      <div className="jd-showcase-index"><span>09 / PROFESSIONAL REFERENCES</span><span>EXPERIENCIA</span></div>
+      <header className="jd-showcase-header"><div><h2 id="jd-reference-title">La confianza se <span>construye.</span></h2><p>Experiencias de profesionales y empresas con las que he trabajado. Cada testimonio es revisado antes de publicarse.</p></div></header>
+      {loading ? <div className="jd-showcase-skeleton" role="status">Cargando referencias…</div> : error ? <div className="jd-showcase-message" role="alert">{error}<button type="button" className="jd-showcase-button jd-showcase-outline" onClick={() => {setError("");setLoading(true);setAttempt(v=>v+1);}}>Reintentar</button></div> : current ? <div className="jd-reference-carousel" role="region" aria-label="Carrusel de referencias profesionales" aria-roledescription="carrusel">
+        <div className="jd-reference-slide" onTouchStart={event => {const t=event.touches[0];touchStart.current=[t.clientX,t.clientY];}} onTouchCancel={() => {touchStart.current=null;}} onTouchEnd={event => {const start=touchStart.current;touchStart.current=null;if(!start)return;const t=event.changedTouches[0];const dx=t.clientX-start[0];const dy=t.clientY-start[1];if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5)move(dx<0?1:-1);}}>
+          <TestimonialCard key={current.id ?? currentIndex} testimonial={current} number={currentIndex+1}/>
         </div>
-
-        {/* ========================================
-            ERROR
-        ======================================== */}
-
-        {error && (
-          <div
-            className="
-              mt-10
-              rounded-xl
-              border
-              border-[var(--theme-danger)]
-              bg-[var(--theme-danger-soft)]
-              px-5
-              py-4
-              text-sm
-              text-[var(--theme-danger)]
-            "
-          >
-            {error}
-          </div>
-        )}
-
-        {/* ========================================
-            TESTIMONIALS
-        ======================================== */}
-
-        <div className="mt-14">
-          {loading ? (
-            <TestimonialsSkeleton />
-          ) : featuredTestimonials.length ===
-            0 ? (
-            <EmptyTestimonials
-              onCreate={() =>
-                setModalOpen(true)
-              }
-            />
-          ) : (
-            <div
-              className="
-                grid
-                gap-4
-                md:grid-cols-2
-                xl:grid-cols-3
-              "
-            >
-              {featuredTestimonials.map(
-                (testimonial) => (
-                  <TestimonialCard
-                    key={
-                      testimonial.id
-                    }
-                    testimonial={
-                      testimonial
-                    }
-                  />
-                )
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* ========================================
-            BOTTOM CTA
-        ======================================== */}
-
-        {!loading &&
-          featuredTestimonials.length >
-            0 && (
-          <div
-            className="
-              mt-12
-              flex
-              flex-col
-              gap-5
-              rounded-2xl
-              border
-              theme-card
-              px-6
-              py-6
-              sm:flex-row
-              sm:items-center
-              sm:justify-between
-            "
-          >
-            <div>
-              <p
-                className="
-                  text-sm
-                  font-medium
-                  theme-title
-                "
-              >
-                ¿Trabajamos juntos?
-              </p>
-
-              <p
-                className="
-                  mt-1
-                  text-xs
-                  leading-5
-                  theme-muted
-                "
-              >
-                Puedes compartir tu
-                experiencia. El
-                testimonio quedará
-                pendiente de revisión
-                antes de aparecer
-                públicamente.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                setModalOpen(true)
-              }
-              className="
-                shrink-0
-                theme-btn-accent
-                rounded-xl
-                px-5
-                py-3
-                text-sm
-                font-medium
-                transition
-              "
-            >
-              Compartir experiencia
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* ========================================
-          MODAL
-      ======================================== */}
-
-      {modalOpen && (
-        <TestimonialFormModal
-          onClose={() =>
-            setModalOpen(false)
-          }
-        />
-      )}
-    </section>
-  );
+        <div className="jd-reference-controls"><span className="jd-showcase-counter" role="status">{String(currentIndex+1).padStart(2,"0")} / {String(count).padStart(2,"0")}</span>{count>1 && <div className="jd-reference-arrows"><button type="button" aria-label="Testimonio anterior" onClick={()=>move(-1)}>←</button><button type="button" aria-label="Testimonio siguiente" onClick={()=>move(1)}>→</button></div>}</div>
+      </div> : <div className="jd-showcase-message">Próximamente habrá testimonios publicados.</div>}
+      <div className="jd-reference-cta"><div><h3>¿Hemos trabajado juntos?</h3><p>Comparte tu experiencia. El testimonio se publicará tras su revisión y aprobación.</p></div><button className="jd-showcase-button jd-showcase-primary" type="button" onClick={openForm}>Dejar testimonio <span aria-hidden="true">↗</span></button></div>
+    </div>
+    {modalOpen && <TestimonialFormModal onClose={()=>setModalOpen(false)}/>}
+  </section>;
 }
 
-/* ============================================
-   CARD
-============================================ */
-
-function TestimonialCard({
-  testimonial,
-}) {
-  return (
-    <article
-      className="
-        flex
-        min-h-[330px]
-        flex-col
-        rounded-2xl
-        border
-        theme-card-hover
-        p-6
-        sm:p-7
-      "
-    >
-      <div
-        className="
-          flex
-          items-center
-          justify-between
-          gap-4
-        "
-      >
-        <QuoteIcon />
-
-        <StarRating
-          value={
-            testimonial.rating
-          }
-          compact
-        />
-      </div>
-
-      <blockquote
-        className="
-          mt-8
-          flex-1
-          text-base
-          leading-8
-          theme-text
-        "
-      >
-        “{testimonial.review}”
-      </blockquote>
-
-      <div
-        className="
-          mt-8
-          flex
-          items-center
-          gap-3
-          border-t
-          border-[var(--theme-border)]
-          pt-5
-        "
-      >
-        <Avatar
-          testimonial={
-            testimonial
-          }
-        />
-
-        <div className="min-w-0">
-          <p
-            className="
-              truncate
-              text-sm
-              font-semibold
-              theme-title
-            "
-          >
-            {
-              testimonial.client_name
-            }
-          </p>
-
-          <p
-            className="
-              mt-1
-              truncate
-              text-xs
-              theme-muted
-            "
-          >
-            {buildClientLine(
-              testimonial
-            )}
-          </p>
-
-          {testimonial.project_name && (
-            <p
-              className="
-                mt-1
-                truncate
-                text-[11px]
-                theme-subtle
-              "
-            >
-              {
-                testimonial.project_name
-              }
-            </p>
-          )}
-        </div>
-      </div>
-
-      {(testimonial.linkedin_url ||
-        testimonial.website_url) && (
-        <div
-          className="
-            mt-4
-            flex
-            flex-wrap
-            gap-2
-          "
-        >
-          {testimonial.linkedin_url && (
-            <ExternalLink
-              href={
-                testimonial.linkedin_url
-              }
-            >
-              LinkedIn
-            </ExternalLink>
-          )}
-
-          {testimonial.website_url && (
-            <ExternalLink
-              href={
-                testimonial.website_url
-              }
-            >
-              Sitio web
-            </ExternalLink>
-          )}
-        </div>
-      )}
-    </article>
-  );
+function TestimonialCard({testimonial,number}) {
+  const rating=Number(testimonial.rating);
+  return <article className="jd-reference-card"><div className="jd-reference-quote-head"><span className="jd-reference-quote-mark" aria-hidden="true">“</span><span className="jd-showcase-counter">REFERENCIA PROFESIONAL / {String(number).padStart(2,"0")}</span></div>
+    {Number.isInteger(rating) && rating>=1 && rating<=5 && <div className="jd-reference-rating"><StarRating value={rating}/><span>{rating}/5</span></div>}
+    <blockquote>“{testimonial.review}”</blockquote>
+    <div className="jd-reference-author"><Avatar testimonial={testimonial}/><div className="jd-reference-identity"><strong>{testimonial.client_name}</strong><span>{buildClientLine(testimonial)}</span>{testimonial.project_name && <small>{testimonial.project_name}</small>}</div><div className="jd-reference-links">{isValidUrl(testimonial.linkedin_url) && <ExternalLink href={testimonial.linkedin_url}>LinkedIn</ExternalLink>}{isValidUrl(testimonial.website_url) && <ExternalLink href={testimonial.website_url}>Sitio web</ExternalLink>}</div></div>
+  </article>;
 }
-
-/* ============================================
-   PUBLIC FORM MODAL
-============================================ */
 
 function TestimonialFormModal({
   onClose,
@@ -535,43 +74,10 @@ function TestimonialFormModal({
   const [success, setSuccess] =
     useState(false);
 
-  useEffect(() => {
-    const previousOverflow =
-      document.body.style
-        .overflow;
-
-    document.body.style.overflow =
-      "hidden";
-
-    const handleKeyDown = (
-      event
-    ) => {
-      if (
-        event.key === "Escape" &&
-        !submitting
-      ) {
-        onClose();
-      }
-    };
-
-    document.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
-
-    return () => {
-      document.body.style.overflow =
-        previousOverflow;
-
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
-    };
-  }, [
-    onClose,
-    submitting,
-  ]);
+  const { notify } = useToast();
+  const sending = useRef(false);
+  const scope = "testimonial";
+  function closeForm() { if (!sending.current) onClose(); }
 
   const handleChange = (
     event
@@ -583,6 +89,7 @@ function TestimonialFormModal({
       checked,
     } = event.target;
 
+    if (sending.current) return;
     setError("");
 
     setForm((current) => ({
@@ -598,6 +105,7 @@ function TestimonialFormModal({
   const setRating = (
     rating
   ) => {
+    if (sending.current) return;
     setForm((current) => ({
       ...current,
       rating,
@@ -609,75 +117,44 @@ function TestimonialFormModal({
   const handleSubmit =
     async (event) => {
       event.preventDefault();
+      if (sending.current || success) return;
 
       const validation =
         validateForm(form);
 
       if (validation) {
         setError(validation);
+        notify({ type: "warning", title: "Revisa tu testimonio", message: validation, scope, announce: false });
         return;
       }
 
       try {
+        sending.current = true;
         setSubmitting(true);
         setError("");
 
-        await createPublicTestimonial(
-          buildPayload(form)
-        );
-
+        const data = await createPublicTestimonial(buildPayload(form));
+        if (data?.success === false) throw new Error(data.message || "Solicitud rechazada");
         setSuccess(true);
+        notify({ type: "success", title: "Testimonio recibido", message: "Queda pendiente de revisión antes de publicarse.", scope, announce: false });
       } catch (error) {
         console.error(
           "Error enviando testimonio:",
           error
         );
 
-        setError(
-          error.response?.data
-            ?.message ||
-            "No fue posible enviar el testimonio. Intenta nuevamente."
-        );
+        const message = error.response?.data?.message || "No fue posible enviar el testimonio. Intenta nuevamente.";
+        setError(message);
+        notify({ type: "error", title: "No se pudo enviar", message, scope, announce: false });
       } finally {
+        sending.current = false;
         setSubmitting(false);
       }
     };
 
   return (
-    <div
-      className="
-        fixed
-        inset-0
-        z-[120]
-        flex
-        items-center
-        justify-center
-        bg-black/85
-        p-4
-        backdrop-blur-md
-      "
-      onMouseDown={(event) => {
-        if (
-          event.target ===
-            event.currentTarget &&
-          !submitting
-        ) {
-          onClose();
-        }
-      }}
-    >
-      <div
-        className="
-          max-h-[94vh]
-          w-full
-          max-w-3xl
-          overflow-y-auto
-          rounded-[1.75rem]
-          border
-          theme-card-elevated
-          shadow-2xl
-        "
-      >
+    <BottomSheet labelledBy="jd-reference-form-title" onClose={closeForm} busy={submitting} wide toastScope={scope}>
+      <div className="jd-feedback-testimonial">
         <div
           className="
             sticky
@@ -708,7 +185,7 @@ function TestimonialFormModal({
               Testimonios
             </p>
 
-            <h3
+            <h3 id="jd-reference-form-title"
               className="
                 mt-1
                 text-xl
@@ -725,7 +202,7 @@ function TestimonialFormModal({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeForm}
             disabled={submitting}
             className="
               flex
@@ -746,7 +223,7 @@ function TestimonialFormModal({
 
         {success ? (
           <SuccessState
-            onClose={onClose}
+            onClose={closeForm}
           />
         ) : (
           <form
@@ -921,6 +398,7 @@ function TestimonialFormModal({
                         hover:border-[var(--theme-accent)]
                       "
                       aria-label={`${rating} estrellas`}
+                      aria-pressed={Number(form.rating) === rating}
                     >
                       <span
                         className={
@@ -1118,7 +596,7 @@ function TestimonialFormModal({
             ================================== */}
 
             {error && (
-              <div
+              <div role="alert"
                 className="
                   mt-5
                   rounded-xl
@@ -1151,7 +629,7 @@ function TestimonialFormModal({
             >
               <button
                 type="button"
-                onClick={onClose}
+                onClick={closeForm}
                 disabled={submitting}
                 className="
                   rounded-xl
@@ -1194,7 +672,7 @@ function TestimonialFormModal({
           </form>
         )}
       </div>
-    </div>
+    </BottomSheet>
   );
 }
 
@@ -1206,7 +684,7 @@ function SuccessState({
   onClose,
 }) {
   return (
-    <div
+    <div role="status"
       className="
         px-6
         py-14
@@ -1288,73 +766,6 @@ function SuccessState({
    EMPTY
 ============================================ */
 
-function EmptyTestimonials({
-  onCreate,
-}) {
-  return (
-    <div
-      className="
-        rounded-2xl
-        border
-        theme-card-hover
-        px-6
-        py-16
-        text-center
-      "
-    >
-      <QuoteIcon centered />
-
-      <h3
-        className="
-          mt-6
-          text-lg
-          font-semibold
-          theme-title
-        "
-      >
-        Próximamente habrá
-        testimonios publicados.
-      </h3>
-
-      <p
-        className="
-          mx-auto
-          mt-3
-          max-w-lg
-          text-sm
-          leading-7
-          theme-muted
-        "
-      >
-        Si ya trabajamos juntos,
-        puedes ser la primera persona
-        en compartir su experiencia.
-      </p>
-
-      <button
-        type="button"
-        onClick={onCreate}
-        className="
-          mt-7
-          theme-btn-accent
-          rounded-xl
-          px-5
-          py-3
-          text-sm
-          font-medium
-          transition
-        "
-      >
-        Dejar testimonio
-      </button>
-    </div>
-  );
-}
-
-/* ============================================
-   GENERIC COMPONENTS
-============================================ */
-
 function TextField({
   label,
   name,
@@ -1418,37 +829,6 @@ function FormSectionTitle({
     >
       {children}
     </p>
-  );
-}
-
-function QuoteIcon({
-  centered = false,
-}) {
-  return (
-    <div
-      className={`
-        flex
-        h-10
-        w-10
-        items-center
-        justify-center
-        rounded-xl
-        border
-        border-[var(--theme-border)]
-        bg-[var(--theme-bg-secondary)]
-        text-xl
-        font-semibold
-        theme-accent
-
-        ${
-          centered
-            ? "mx-auto"
-            : ""
-        }
-      `}
-    >
-      “
-    </div>
   );
 }
 
@@ -1577,78 +957,6 @@ function ExternalLink({
     </a>
   );
 }
-
-function TestimonialsSkeleton() {
-  return (
-    <div
-      className="
-        grid
-        gap-4
-        md:grid-cols-2
-        xl:grid-cols-3
-      "
-    >
-      {[1, 2, 3].map(
-        (item) => (
-          <div
-            key={item}
-            className="
-              h-[330px]
-              animate-pulse
-              rounded-2xl
-              border
-              theme-card
-              p-6
-            "
-          >
-            <div
-              className="
-                h-10
-                w-10
-                rounded-xl
-                bg-[var(--theme-border-strong)]
-              "
-            />
-
-            <div
-              className="
-                mt-8
-                h-3
-                w-full
-                rounded
-                bg-[var(--theme-border)]
-              "
-            />
-
-            <div
-              className="
-                mt-3
-                h-3
-                w-5/6
-                rounded
-                bg-[var(--theme-border)]
-              "
-            />
-
-            <div
-              className="
-                mt-3
-                h-3
-                w-3/4
-                rounded
-                bg-[var(--theme-border)]
-              "
-            />
-          </div>
-        )
-      )}
-    </div>
-  );
-}
-
-/* ============================================
-   HELPERS
-============================================ */
 
 function validateForm(form) {
   if (

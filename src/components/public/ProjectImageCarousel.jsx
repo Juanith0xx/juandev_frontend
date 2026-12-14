@@ -1,291 +1,45 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useRef, useState } from 'react';
+import MotionButton from '../ui/MotionButton';
+import '../../styles/project-detail.css';
 
-function ProjectImageCarousel({
-  images = [],
-  projectTitle = "Proyecto",
-}) {
-  const [
-    activeIndex,
-    setActiveIndex,
-  ] = useState(0);
-
-  const [
-    paused,
-    setPaused,
-  ] = useState(false);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [images.length]);
-
-  useEffect(() => {
-    if (
-      paused ||
-      images.length <= 1
-    ) {
-      return undefined;
-    }
-
-    const interval =
-      window.setInterval(
-        () => {
-          setActiveIndex(
-            (current) =>
-              (current + 1) %
-              images.length
-          );
-        },
-        5500
-      );
-
-    return () =>
-      window.clearInterval(
-        interval
-      );
-  }, [
-    images.length,
-    paused,
-  ]);
-
-  if (!images.length) {
-    return null;
-  }
-
-  const currentImage =
-    images[activeIndex];
-
-  const previous = () => {
-    setActiveIndex(
-      (current) =>
-        current === 0
-          ? images.length - 1
-          : current - 1
-    );
+export default function ProjectImageCarousel({ images = [], projectTitle = 'Proyecto' }) {
+  const [index, setIndex] = useState(0);
+  const dialogRef = useRef(null);
+  const openRef = useRef(null);
+  const touch = useRef(null);
+  const lightboxTouch = useRef(null);
+  const count = images.length;
+  const activeIndex = count ? index % count : 0;
+  const current = images[activeIndex];
+  if (!current) return null;
+  const change = delta => setIndex(i => (i + delta + count) % count);
+  const onKeys = event => {
+    if (count < 2 || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault(); event.stopPropagation(); change(event.key === 'ArrowLeft' ? -1 : 1);
   };
-
-  const next = () => {
-    setActiveIndex(
-      (current) =>
-        (current + 1) %
-        images.length
-    );
+  const start = (event, ref) => { const point = event.changedTouches[0]; ref.current = { x:point.clientX, y:point.clientY }; };
+  const end = (event, ref) => {
+    const point = event.changedTouches[0]; const origin = ref.current; ref.current = null;
+    if (!origin || count < 2) return;
+    const dx = point.clientX-origin.x, dy = point.clientY-origin.y;
+    if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.4) change(dx<0?1:-1);
   };
-
-  return (
-    <div
-      className="
-        overflow-hidden
-        rounded-[1.75rem]
-        border
-        border-[var(--theme-border)]
-        bg-[var(--theme-bg-card)]
-      "
-      onMouseEnter={() =>
-        setPaused(true)
-      }
-      onMouseLeave={() =>
-        setPaused(false)
-      }
-      onFocus={() =>
-        setPaused(true)
-      }
-      onBlur={() =>
-        setPaused(false)
-      }
-      onKeyDown={(event) => {
-        if (
-          event.key ===
-          "ArrowLeft"
-        ) {
-          event.preventDefault();
-          previous();
-        }
-
-        if (
-          event.key ===
-          "ArrowRight"
-        ) {
-          event.preventDefault();
-          next();
-        }
-      }}
-      tabIndex={0}
-      aria-label="Carrusel de imágenes del proyecto"
-    >
-      <div
-        className="
-          relative
-          aspect-[16/8]
-          overflow-hidden
-          bg-black
-        "
-      >
-        <img
-          key={
-            currentImage.url
-          }
-          src={
-            currentImage.url
-          }
-          alt={
-            currentImage.alt ||
-            projectTitle
-          }
-          className="
-            h-full
-            w-full
-            object-contain
-          "
-        />
-
-        {images.length > 1 && (
-          <>
-            <div
-              className="
-                absolute
-                right-4
-                top-4
-                rounded-full
-                border
-                border-white/15
-                bg-black/60
-                px-3
-                py-1.5
-                text-[10px]
-                font-medium
-                text-white
-                backdrop-blur
-              "
-            >
-              {activeIndex + 1}
-              {" / "}
-              {images.length}
-            </div>
-
-            <button
-              type="button"
-              onClick={previous}
-              aria-label="Imagen anterior"
-              className="
-                absolute
-                left-4
-                top-1/2
-                flex
-                h-11
-                w-11
-                -translate-y-1/2
-                items-center
-                justify-center
-                rounded-full
-                border
-                border-white/15
-                bg-black/60
-                text-xl
-                text-white
-                backdrop-blur
-                transition
-                hover:bg-black/80
-              "
-            >
-              ←
-            </button>
-
-            <button
-              type="button"
-              onClick={next}
-              aria-label="Imagen siguiente"
-              className="
-                absolute
-                right-4
-                top-1/2
-                flex
-                h-11
-                w-11
-                -translate-y-1/2
-                items-center
-                justify-center
-                rounded-full
-                border
-                border-white/15
-                bg-black/60
-                text-xl
-                text-white
-                backdrop-blur
-                transition
-                hover:bg-black/80
-              "
-            >
-              →
-            </button>
-          </>
-        )}
-      </div>
-
-      {images.length > 1 && (
-        <div
-          className="
-            flex
-            gap-3
-            overflow-x-auto
-            border-t
-            border-[var(--theme-border)]
-            p-4
-          "
-        >
-          {images.map(
-            (
-              image,
-              index
-            ) => (
-              <button
-                key={
-                  image.id ||
-                  `${image.url}-${index}`
-                }
-                type="button"
-                onClick={() =>
-                  setActiveIndex(
-                    index
-                  )
-                }
-                className={`
-                  relative
-                  w-28
-                  shrink-0
-                  overflow-hidden
-                  rounded-xl
-                  border
-                  transition
-                  ${
-                    index ===
-                    activeIndex
-                      ? "border-[var(--theme-accent)]"
-                      : "border-[var(--theme-border)] opacity-60 hover:opacity-100"
-                  }
-                `}
-                aria-label={`Ver imagen ${
-                  index + 1
-                }`}
-              >
-                <img
-                  src={image.url}
-                  alt=""
-                  className="
-                    aspect-[16/10]
-                    w-full
-                    object-cover
-                  "
-                />
-              </button>
-            )
-          )}
-        </div>
-      )}
+  const open = () => { if (!dialogRef.current?.open) dialogRef.current?.showModal(); };
+  const controls = () => count > 1 && <div className="jd-gallery-controls"><button type="button" aria-label="Imagen anterior" onClick={() => change(-1)}>←</button><button type="button" aria-label="Imagen siguiente" onClick={() => change(1)}>→</button></div>;
+  const number = `${String(activeIndex+1).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
+  return <div className="jd-case-gallery" role="region" aria-label={`Galería de ${projectTitle}`} onKeyDown={onKeys}>
+    <div className="jd-gallery-toolbar"><span className="jd-gallery-dots" aria-hidden="true"><i/><i/><i/></span><span>{projectTitle}</span><span aria-live="polite" className="jd-gallery-number">{number}</span></div>
+    <div className="jd-gallery-stage" onTouchStart={event => start(event,touch)} onTouchEnd={event => end(event,touch)} onTouchCancel={() => {touch.current=null;}}>
+      <img key={current.url} src={current.url} alt={current.alt || projectTitle} loading="lazy" decoding="async" />
     </div>
-  );
+    <div className="jd-gallery-caption"><span>{current.alt || projectTitle}</span><div><MotionButton ref={openRef} label="Ampliar" className="jd-gallery-expand" onClick={open}><span aria-hidden="true">⤢</span></MotionButton>{controls()}</div></div>
+    {count>1 && <div className="jd-gallery-thumbnails" aria-label="Seleccionar captura">{images.map((image,i) => <button key={image.url} type="button" onClick={() => setIndex(i)} aria-label={`Ver captura ${i+1}`} aria-pressed={i===activeIndex}><img src={image.url} alt="" loading="lazy" decoding="async"/></button>)}</div>}
+    <dialog ref={dialogRef} className="jd-gallery-dialog" aria-label={`Vista ampliada de ${projectTitle}`} onClose={() => openRef.current?.focus()} onClick={event => { if (event.target===event.currentTarget) dialogRef.current.close(); }}>
+      <div className="jd-gallery-dialog-body" onTouchStart={event=>start(event,lightboxTouch)} onTouchEnd={event=>end(event,lightboxTouch)} onTouchCancel={()=>{lightboxTouch.current=null;}}>
+        <div className="jd-gallery-dialog-bar"><span aria-live="polite">{number}</span><button type="button" onClick={()=>dialogRef.current.close()} aria-label="Cerrar imagen ampliada">×</button></div>
+        <img src={current.url} alt={current.alt || projectTitle} decoding="async" loading="lazy" />
+        <div className="jd-gallery-dialog-footer"><span>{current.alt || projectTitle}</span>{controls()}</div>
+      </div>
+    </dialog>
+  </div>;
 }
-
-export default ProjectImageCarousel;

@@ -1,0 +1,113 @@
+/* JuanDev 2.0 — Precision Motion. Public layout only.
+   CSS-only, stable text, no timers, no delayed clicks. */
+.jd-public {
+  --jd-motion-time: 200ms;
+  --jd-motion-ease: cubic-bezier(.2,.75,.25,1);
+  --jd-motion-lift: -2px;
+  --jd-motion-press: .97;
+  --jd-motion-highlight: 1.06;
+}
+[data-theme="light"] .jd-public { --jd-motion-highlight: .96; }
+
+.jd-public .jd-motion-label { min-width: 0; overflow-wrap: anywhere; }
+/* Text-only navigation links retain their layout and colors. */
+.jd-public a[href] { transition: color var(--jd-motion-time) ease, text-decoration-color var(--jd-motion-time) ease; }
+
+.jd-public :is(
+  button, input[type="button"], input[type="submit"], input[type="reset"],
+  [role="button"],
+  a[href]:where(.jd-motion-button, .jd-primary, .jd-secondary, .jd-nav-cta,
+    .jd-showcase-button, .jd-work-link, .jd-credential-link, .jd-mern-credential,
+    .jd-detail-primary, .jd-detail-secondary, .jd-gallery-expand,
+    .theme-btn-primary, .theme-btn-secondary, .theme-btn-accent, .theme-icon-button,
+    .theme-link, .jd-admin-link, [class*="inline-flex"], [class*="rounded"]),
+  .jd-detail-jumps a[href], .jd-reference-links a[href],
+  .jd-mobile-tabs a[href], .jd-command nav a[href], .jd-desktop-nav a[href],
+  .jd-footer a[href]:not(.jd-brand), .jd-work-transition a[href]
+) {
+  transition-property: translate, scale, filter, color, background-color,
+    border-color, box-shadow, opacity, transform;
+  transition-duration: var(--jd-motion-time);
+  transition-timing-function: var(--jd-motion-ease);
+  touch-action: manipulation;
+}
+
+.jd-public :is(.jd-motion-button, .jd-primary, .jd-secondary, .jd-nav-cta,
+  .jd-showcase-button, .jd-work-link, .jd-credential-link, .jd-mern-credential,
+  .jd-detail-primary, .jd-detail-secondary, .jd-gallery-expand,
+  .theme-btn-primary, .theme-btn-secondary, .theme-btn-accent) > :is(svg:last-child, span[aria-hidden="true"]:last-child) {
+  flex-shrink: 0;
+  transition: translate var(--jd-motion-time) var(--jd-motion-ease);
+}
+
+/* Pointer-only hover: avoid sticky hover interactions on touch devices. */
+@media (hover: hover) and (pointer: fine) {
+  .jd-public :is(
+  button, input[type="button"], input[type="submit"], input[type="reset"],
+  [role="button"],
+  a[href]:where(.jd-motion-button, .jd-primary, .jd-secondary, .jd-nav-cta,
+    .jd-showcase-button, .jd-work-link, .jd-credential-link, .jd-mern-credential,
+    .jd-detail-primary, .jd-detail-secondary, .jd-gallery-expand,
+    .theme-btn-primary, .theme-btn-secondary, .theme-btn-accent, .theme-icon-button,
+    .theme-link, .jd-admin-link, [class*="inline-flex"], [class*="rounded"]),
+  .jd-detail-jumps a[href], .jd-reference-links a[href],
+  .jd-mobile-tabs a[href], .jd-command nav a[href], .jd-desktop-nav a[href],
+  .jd-footer a[href]:not(.jd-brand), .jd-work-transition a[href]
+):not(:disabled):not([aria-disabled="true"]):not([disabled]):not([aria-busy="true"]):hover { translate: 0 var(--jd-motion-lift); filter: brightness(var(--jd-motion-highlight)); }
+  /* Keep navigation bars, filters and thumbnails aligned: only their color/brightness changes. */
+  .jd-public :is(.jd-mobile-tabs a, .jd-desktop-nav a, .jd-command nav a,
+    .jd-work-filters button, .jd-gallery-thumbnails button):hover { translate: none; }
+  .jd-public :is(.jd-motion-button, .jd-primary, .jd-secondary, .jd-nav-cta,
+  .jd-showcase-button, .jd-work-link, .jd-credential-link, .jd-mern-credential,
+  .jd-detail-primary, .jd-detail-secondary, .jd-gallery-expand,
+  .theme-btn-primary, .theme-btn-secondary, .theme-btn-accent):not(:disabled):not([aria-disabled="true"]):not([disabled]):not([aria-busy="true"]):hover > :is(svg:last-child, span[aria-hidden="true"]:last-child) { translate: 3px -2px; }
+}
+
+/* Immediate tactile feedback for desktop, touch and keyboard activation. */
+.jd-public :is(
+  button, input[type="button"], input[type="submit"], input[type="reset"],
+  [role="button"],
+  a[href]:where(.jd-motion-button, .jd-primary, .jd-secondary, .jd-nav-cta,
+    .jd-showcase-button, .jd-work-link, .jd-credential-link, .jd-mern-credential,
+    .jd-detail-primary, .jd-detail-secondary, .jd-gallery-expand,
+    .theme-btn-primary, .theme-btn-secondary, .theme-btn-accent, .theme-icon-button,
+    .theme-link, .jd-admin-link, [class*="inline-flex"], [class*="rounded"]),
+  .jd-detail-jumps a[href], .jd-reference-links a[href],
+  .jd-mobile-tabs a[href], .jd-command nav a[href], .jd-desktop-nav a[href],
+  .jd-footer a[href]:not(.jd-brand), .jd-work-transition a[href]
+):not(:disabled):not([aria-disabled="true"]):not([disabled]):not([aria-busy="true"]):active { translate: 0 0; scale: var(--jd-motion-press); filter: brightness(.94); transition-duration: 90ms; }
+
+/* Keyboard focus remains visible without changing text or shifting layout. */
+.jd-public :is(
+  button, input[type="button"], input[type="submit"], input[type="reset"],
+  [role="button"],
+  a[href]:where(.jd-motion-button, .jd-primary, .jd-secondary, .jd-nav-cta,
+    .jd-showcase-button, .jd-work-link, .jd-credential-link, .jd-mern-credential,
+    .jd-detail-primary, .jd-detail-secondary, .jd-gallery-expand,
+    .theme-btn-primary, .theme-btn-secondary, .theme-btn-accent, .theme-icon-button,
+    .theme-link, .jd-admin-link, [class*="inline-flex"], [class*="rounded"]),
+  .jd-detail-jumps a[href], .jd-reference-links a[href],
+  .jd-mobile-tabs a[href], .jd-command nav a[href], .jd-desktop-nav a[href],
+  .jd-footer a[href]:not(.jd-brand), .jd-work-transition a[href]
+):not(:disabled):not([aria-disabled="true"]):not([disabled]):not([aria-busy="true"]):focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 3px; }
+.jd-public :is(button, input, [role="button"], a)[aria-disabled="true"],
+.jd-public :is(button, input):disabled { cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jd-public :is(
+  button, input[type="button"], input[type="submit"], input[type="reset"],
+  [role="button"],
+  a[href]:where(.jd-motion-button, .jd-primary, .jd-secondary, .jd-nav-cta,
+    .jd-showcase-button, .jd-work-link, .jd-credential-link, .jd-mern-credential,
+    .jd-detail-primary, .jd-detail-secondary, .jd-gallery-expand,
+    .theme-btn-primary, .theme-btn-secondary, .theme-btn-accent, .theme-icon-button,
+    .theme-link, .jd-admin-link, [class*="inline-flex"], [class*="rounded"]),
+  .jd-detail-jumps a[href], .jd-reference-links a[href],
+  .jd-mobile-tabs a[href], .jd-command nav a[href], .jd-desktop-nav a[href],
+  .jd-footer a[href]:not(.jd-brand), .jd-work-transition a[href]
+),
+  .jd-public :is(.jd-motion-button, .jd-primary, .jd-secondary, .jd-nav-cta,
+  .jd-showcase-button, .jd-work-link, .jd-credential-link, .jd-mern-credential,
+  .jd-detail-primary, .jd-detail-secondary, .jd-gallery-expand,
+  .theme-btn-primary, .theme-btn-secondary, .theme-btn-accent) > :is(svg:last-child, span[aria-hidden="true"]:last-child) { transition: none !important; translate: none !important; scale: none !important; filter: none !important; }
+}

@@ -1,0 +1,73 @@
+/* JuanDev 2.0 — Feedback System. Scoped to the public layout. */
+.jd-public .jd-toast-container {
+  position: fixed; z-index: 100; top: 92px; right: max(24px, env(safe-area-inset-right, 0px));
+  width: min(390px, calc(100vw - 48px)); display: grid; gap: 9px; pointer-events: none;
+}
+.jd-public .jd-toast {
+  --jd-toast-color: var(--theme-accent);
+  background: var(--theme-bg-elevated); color: var(--theme-text-primary);
+  border: 1px solid var(--theme-border-strong); border-radius: 9px; overflow: hidden;
+  box-shadow: var(--theme-shadow); pointer-events: auto; animation: jd-toast-in 220ms ease-out both;
+}
+.jd-public .jd-toast--error { --jd-toast-color: var(--theme-danger, #f87171); }
+.jd-public .jd-toast--warning { --jd-toast-color: var(--theme-warning, #fbbf24); }
+.jd-public .jd-toast--info { --jd-toast-color: #93c5fd; }
+[data-theme="light"] .jd-public .jd-toast--info { --jd-toast-color: #1d4ed8; }
+.jd-public .jd-toast-body { display: grid; grid-template-columns: 34px minmax(0, 1fr) 44px; align-items: start; gap: 10px; padding: 12px; }
+.jd-public .jd-toast-symbol { width: 34px; height: 34px; border: 1px solid currentColor; color: var(--jd-toast-color); border-radius: 6px; display: grid; place-items: center; font: 600 19px/1 var(--jd-mono, monospace); }
+.jd-public .jd-toast-copy { min-width: 0; padding-top: 2px; overflow-wrap: anywhere; }
+.jd-public .jd-toast-copy strong { display: block; font-size: 14px; font-weight: 650; line-height: 1.4; }
+.jd-public .jd-toast-copy p { margin-top: 4px; color: var(--theme-text-secondary); font-size: 12px; line-height: 1.5; }
+.jd-public .jd-feedback-close { display: grid; place-items: center; width: 44px; min-height: 44px; flex: none; border: 1px solid var(--theme-border); border-radius: 6px; color: var(--theme-text-secondary); font-size: 23px; line-height: 1; background: var(--theme-bg-card); cursor: pointer; }
+.jd-public .jd-feedback-close:disabled { cursor: not-allowed; opacity: .5; }
+.jd-public .jd-toast-progress { height: 2px; background: var(--jd-toast-color); transform-origin: left; animation: jd-toast-time linear forwards; }
+@keyframes jd-toast-in { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes jd-toast-time { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Native top-layer dialog: no portals outside the scoped theme. */
+.jd-public .jd-feedback-dialog {
+  position: fixed; inset: 0; margin: auto; padding: 0; width: min(94vw, 560px); max-width: none;
+  max-height: 90vh; max-height: 90dvh; overflow: hidden;
+  color: var(--theme-text-primary); background: var(--theme-bg-elevated);
+  border: 1px solid var(--theme-border-strong); border-radius: 12px; box-shadow: var(--theme-shadow);
+}
+.jd-public .jd-feedback-dialog[open] { display: flex; flex-direction: column; animation: jd-dialog-in 200ms ease-out both; }
+.jd-public .jd-feedback-dialog--wide { width: min(94vw, 740px); }
+.jd-public .jd-feedback-dialog::backdrop { background: rgb(0 0 0 / .65); }
+.jd-public .jd-feedback-panel { min-height: 0; min-width: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; }
+.jd-public .jd-sheet-handle { display: none; }
+.jd-public .jd-feedback-testimonial { min-width: 0; }
+.jd-public .jd-feedback-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 24px; border-bottom: 1px solid var(--theme-border); background: var(--theme-bg-elevated); position: sticky; top: 0; z-index: 2; }
+.jd-public .jd-feedback-header h2 { font-size: clamp(19px, 3vw, 23px); font-weight: 650; line-height: 1.2; letter-spacing: -.035em; margin: 5px 0 0; }
+.jd-public .jd-feedback-kicker { color: var(--theme-accent); font: 500 10px/1.5 var(--jd-mono, monospace); letter-spacing: .06em; }
+.jd-public .jd-feedback-content { padding: 24px; }
+.jd-public .jd-feedback-content > p { font-size: 14px; color: var(--theme-text-secondary); line-height: 1.7; }
+.jd-public .jd-feedback-summary { margin-block: 20px; padding: 6px 16px; border: 1px solid var(--theme-border); border-radius: 8px; background: var(--theme-bg-card); }
+.jd-public .jd-feedback-summary > div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--theme-border); font-size: 13px; align-items: baseline; }
+.jd-public .jd-feedback-summary > div:last-child { border: 0; }
+.jd-public .jd-feedback-summary dt { color: var(--theme-text-muted); }
+.jd-public .jd-feedback-summary dd { text-align: right; color: var(--theme-text-primary); font-weight: 550; margin: 0; overflow-wrap: anywhere; }
+.jd-public .jd-feedback-summary .jd-feedback-total dd { color: var(--theme-accent); font-size: 18px; font-weight: 700; }
+.jd-public .jd-feedback-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+.jd-public .jd-feedback-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.jd-public .jd-toast-container--dialog { position: static; z-index: auto; width: 100%; flex: 0 0 auto; padding: 10px 12px; background: var(--theme-bg-elevated); border-top: 1px solid var(--theme-border); }
+@keyframes jd-dialog-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+
+@media (max-width: 1023px) {
+  /* Matches the breakpoint and safe-area space used by .jd-mobile-tabs. */
+  .jd-public .jd-toast-container:not(.jd-toast-container--dialog) { top: auto; bottom: calc(83px + env(safe-area-inset-bottom, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); width: auto; max-width: 420px; margin-left: auto; }
+  .jd-public .jd-feedback-dialog--sheet { inset: auto 0 0; margin: 0; width: 100%; max-width: 100%; max-height: 92vh; max-height: 92dvh; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .jd-public .jd-feedback-dialog--sheet[open] { animation: jd-sheet-in 240ms cubic-bezier(.2,.75,.25,1) both; }
+  .jd-public .jd-sheet-handle { display: block; width: 36px; height: 4px; border-radius: 4px; background: var(--theme-border-strong); margin: 9px auto 3px; flex: none; }
+  .jd-public .jd-feedback-header { padding: 15px 18px; }
+  .jd-public .jd-feedback-content { padding: 18px; }
+  .jd-public .jd-feedback-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .jd-public .jd-feedback-actions button { min-height: 48px; }
+  /* Avoid Safari auto-zoom while editing input fields. */
+  .jd-public .jd-feedback-dialog :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { font-size: 16px; }
+}
+@keyframes jd-sheet-in { from { opacity: .6; translate: 0 36px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .jd-public .jd-toast, .jd-public .jd-feedback-dialog[open] { animation: none !important; translate: none !important; }
+  .jd-public .jd-toast-progress { animation: none !important; visibility: hidden; }
+}
