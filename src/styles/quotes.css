@@ -125,3 +125,20 @@
 .quote-email [role=alert] {color:var(--theme-danger)}
 body:has(.quote-email[open]) {overflow:hidden}
 .quote-email .quote-head button {padding-inline:14px}
+
+.quote-signature {display:flex;align-items:center;gap:16px;color:var(--theme-text-primary);font-size:13px}
+.quote-signature .jd-brand-mark {width:min(22%,104px);height:auto;background:transparent}
+.quote-signature div {border-left:2px solid var(--theme-accent);padding-left:14px;display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.quote-signature strong {font-size:19px;border-bottom:1px solid var(--theme-accent);padding-bottom:4px}
+.quote-signature b {color:var(--theme-accent)}
+.quote-signature a {text-decoration:underline}
+@media(max-width:480px){.quote-signature {gap:8px;font-size:12px}.quote-signature div {padding-left:8px}}
+.quote-signature nav {display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:4px}
+.quote-signature nav a {display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--theme-accent);text-decoration:none;white-space:nowrap}
+.quote-signature nav a:hover {text-decoration:underline}
+.quote-signature .signature-qr {margin-left:auto;flex:none;display:grid;gap:4px;text-align:center;color:var(--theme-accent);font-size:12px;font-weight:700;text-decoration:none}
+@media(max-width:560px){
+  .quote-signature {flex-wrap:wrap}
+  .quote-signature div {flex:1;min-width:0}
+  .quote-signature .signature-qr {width:100%;justify-items:center;margin-top:8px}
+}

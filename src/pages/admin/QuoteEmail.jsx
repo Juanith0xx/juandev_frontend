@@ -1,8 +1,10 @@
+import { useTheme } from "../../context/ThemeContext";
 import { useEffect, useRef, useState } from "react";
 import api from "../../api/axios";
 import NavIcon from "../../components/public/NavIcon";
 
-export default function QuoteEmail({quote, sender, total, onClose, onPreview}) {
+export default function QuoteEmail({quote, sender, signature, total, onClose, onPreview}) {
+  const {theme} = useTheme();
   const dialog = useRef(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -14,9 +16,7 @@ Adjunto la ${type.toLowerCase()} para ${quote.client.trim()}. En el PDF encontra
 
 Si tienes alguna consulta o quieres coordinar una reunión, puedes responder a este correo.
 
-Saludos cordiales,
-Juan Estay
-Desarrollador Full Stack · JUAN.DEV`;
+Saludos cordiales,`;
 
   useEffect(() => { dialog.current.showModal(); }, []);
 
@@ -25,7 +25,7 @@ Desarrollador Full Stack · JUAN.DEV`;
     if (busy) return;
     const action = event.nativeEvent.submitter?.value || "preview";
     const fields = Object.fromEntries(new FormData(event.currentTarget));
-    const payload = {...quote, ...fields};
+    const payload = {...quote, ...fields, theme};
     setError("");
     setBusy(action);
     try {
@@ -56,6 +56,28 @@ Desarrollador Full Stack · JUAN.DEV`;
       <label>Para<input type="email" name="email" required maxLength={100} defaultValue={quote.email} placeholder="cliente@empresa.cl"/></label>
       <label>Asunto<input name="subject" required maxLength={150} defaultValue={`${type} ${quote.ref} | JUAN.DEV`}/></label>
       <label>Mensaje<textarea name="body" required maxLength={4000} rows={9} defaultValue={body}/></label>
+      {signature && <section aria-label="Firma automática" className="quote-signature">
+        <svg viewBox="0 0 40 40" className="jd-brand-mark" aria-label="JUAN.DEV" role="img">
+          <use href="/juan-dev.svg#mark"/>
+        </svg>
+        <div>
+          <strong>{signature.name}</strong>
+          <span>{signature.role}</span>
+          <a href={"mailto:"+signature.email}><b>✉</b> {signature.email}</a>
+          <a href={"tel:"+signature.phone.replaceAll(" ","")}><b>☎</b> {signature.phone}</a>
+          <nav aria-label="Perfiles profesionales">
+            {[["LinkedIn",signature.linkedin,"linkedin"],["GitHub",signature.github,"github"]].map(
+              ([label,url,icon]) => url && <a key={label} href={url} target="_blank" rel="noreferrer">
+                <img src={`/${icon}-${theme}.png`} alt="" width="16" height="16"/>{label}
+              </a>
+            )}
+          </nav>
+        </div>
+        <a className="signature-qr" href={signature.portfolio} target="_blank" rel="noreferrer">
+          <img src="/portfolio-qr.png" alt="QR del portafolio" width="111" height="111"/>
+          Ver portafolio
+        </a>
+      </section>}
       <div className="quote-template">
         <div><b>{quote.ref}.pdf</b><p>{quote.client} · {total}</p></div>
         <button type="submit" value="preview" disabled={!!busy}>{busy === "preview" ? "Generando…" : "Ver PDF"}</button>

@@ -184,7 +184,7 @@ export default function QuotesPage() {
   }
 
   return <>
-    {outgoing && <QuoteEmail quote={outgoing} sender={correo.sender} total={formatMoney(total,currency)}
+    {outgoing && <QuoteEmail quote={outgoing} sender={correo.sender} signature={correo.signature} total={formatMoney(total,currency)}
       onPreview={setPreview} onClose={address=>{
         setOutgoing(null);
         if (address) {
