@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { getPublicExperiences } from '../../services/experiencesService';
 import '../../styles/engineering-ecosystem.css';
@@ -9,6 +10,11 @@ function formatDate(value) {
   if (!value) return '';
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '' : formatter.format(date);
+}
+
+function isFeatured(item) {
+  return item.is_current === true && item.id === 'd7f6d60f-38d6-4aa6-8bd9-3420ccf19727'
+    && !item.is_confidential && item.company_visible !== false;
 }
 
 function startTime(item) {
@@ -51,6 +57,13 @@ function ExperienceItem({ item, index }) {
           </div>
           {current && <span className="jd-exp-current"><span aria-hidden="true"/> Actual</span>}
         </div>
+        {isFeatured(item) && (
+          <Link className="jd-exp-feature" to="/projects/laminati-crm-a-medida-relbase">
+            <span className="jd-eco-label">Proyecto destacado</span>
+            <strong>Laminati.cl · E-commerce, CRM a medida e integración con Relbase</strong>
+            <span>Ver proyecto <span aria-hidden="true">↗</span></span>
+          </Link>
+        )}
         {item.description && <p className="jd-exp-description">{item.description}</p>}
         {technologies.length > 0 && (
           <div className="jd-exp-tech">
@@ -73,7 +86,7 @@ export default function ExperienceSection() {
       const items = data?.experiences || data?.data || data;
       if (!Array.isArray(items)) throw new Error('Formato de experiencias no válido');
       const ordered = items.filter(item => item && item.is_active !== false && item.is_published !== false)
-        .sort((a, b) => startTime(b) - startTime(a));
+        .sort((a, b) => Number(isFeatured(b)) - Number(isFeatured(a)) || startTime(b) - startTime(a));
       if (active) setState({ status: 'ready', items: ordered });
     }).catch(error => {
       if (!active) return;
