@@ -1,3 +1,4 @@
+import QuoteEmail from "./QuoteEmail";
 import { auditPlans } from "../../services/auditPlans";
 import ProposalEditor, { proposalTemplate } from "./ProposalEditor";
 import QuotePricing, { initialPricing, plans } from "./QuotePricing";
@@ -18,6 +19,8 @@ const reference = () => "COT-" + Date.now().toString(36).toUpperCase();
 export default function QuotesPage() {
   const [detailed,setDetailed] = useState(false);
   const [proposal,setProposal] = useState(proposalTemplate);
+  const [outgoing,setOutgoing] = useState(null);
+  const [recipient,setRecipient] = useState("");
   const [preview,setPreview] = useState("");
   const viewer = useRef(null);
   useEffect(() => {
@@ -153,8 +156,6 @@ export default function QuotesPage() {
     const action = event.nativeEvent.submitter?.value;
     const send = action === "email";
     const fields = Object.fromEntries(new FormData(event.currentTarget));
-    if (send && !fields.email) return setMessage("Ingresa el correo del cliente.");
-    if (send && !window.confirm(`¿Enviar ${ref} por ${formatMoney(total, currency)} a ${fields.email}?`)) return;
     setBusy(true);
     setMessage("");
     try {
@@ -162,8 +163,7 @@ export default function QuotesPage() {
         items: items.map(i => ({name:i.name, unit:i.unit, qty: Number(i.qty), rate: Number(i.rate)}))};
       if (detailed) payload.proposal = proposal;
       if (send) {
-        await api.post("/quotes/email", payload);
-        setMessage("Correo aceptado por el servidor para " + fields.email);
+        setOutgoing(payload);
       } else {
         const {data} = await api.post("/quotes/pdf", payload, {responseType: "blob"});
         const url = URL.createObjectURL(data);
@@ -184,6 +184,14 @@ export default function QuotesPage() {
   }
 
   return <>
+    {outgoing && <QuoteEmail quote={outgoing} sender={correo.sender} total={formatMoney(total,currency)}
+      onPreview={setPreview} onClose={address=>{
+        setOutgoing(null);
+        if (address) {
+          setRecipient(address);
+          setMessage("Correo enviado a " + address);
+        }
+      }}/>}
     <dialog className="quote-preview" ref={viewer} onClose={()=>setPreview("")} aria-label="Vista previa del PDF">
       <div className="quote-head">
         <a href={preview} download={ref+".pdf"}>Descargar PDF</a>
@@ -194,7 +202,7 @@ export default function QuotesPage() {
     </dialog>
     <QuoteCatalog uf={uf} dialog={dialog} rows={catalog || []} currency={currency} onSaved={updateCatalog}/>
     <form className="quote" onSubmit={submit} onChange={() => setMessage("")}
-    onReset={() => { setDetailed(false); setProposal(proposalTemplate); setPricing(initialPricing); setNotes(""); setItems([blank()]); setCurrency("UF"); setRef(reference()); setMessage(""); }}>
+    onReset={() => { setRecipient(""); setDetailed(false); setProposal(proposalTemplate); setPricing(initialPricing); setNotes(""); setItems([blank()]); setCurrency("UF"); setRef(reference()); setMessage(""); }}>
     <div className="quote-head">
       <h1>{detailed ? "Propuesta comercial" : "Cotización"}</h1>
       <div className="flex flex-wrap gap-2">
@@ -239,7 +247,7 @@ export default function QuotesPage() {
       <h2><NavIcon name="user" />Datos del cliente</h2>
       <div className="quote-fields">
         <label>Cliente o empresa<input name="client" required maxLength={60} placeholder="Nombre o razón social" /></label>
-        <label>Correo del cliente<input name="email" type="email" maxLength={100} placeholder="Para enviar por correo" /></label>
+        <label>Correo del cliente<input name="email" type="email" value={recipient} onChange={e=>setRecipient(e.target.value)} maxLength={100} placeholder="Para enviar por correo" /></label>
         <label>Vigencia en días<input name="days" type="number" defaultValue={15} min={1} max={365} required /></label>
         <label>Moneda<select value={currency} onChange={e => {
           const target = e.target.value;

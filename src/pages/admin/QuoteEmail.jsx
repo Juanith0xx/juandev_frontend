@@ -1,0 +1,72 @@
+import { useEffect, useRef, useState } from "react";
+import api from "../../api/axios";
+import NavIcon from "../../components/public/NavIcon";
+
+export default function QuoteEmail({quote, sender, total, onClose, onPreview}) {
+  const dialog = useRef(null);
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const type = quote.proposal ? "Propuesta comercial" : "Cotización";
+  const greeting = quote.proposal?.contact?.trim() ? `Hola, ${quote.proposal.contact.trim()}:` : "Hola,";
+  const body = `${greeting}
+
+Adjunto la ${type.toLowerCase()} para ${quote.client.trim()}. En el PDF encontrarás el detalle de los servicios, la inversión y las condiciones de pago.
+
+Si tienes alguna consulta o quieres coordinar una reunión, puedes responder a este correo.
+
+Saludos cordiales,
+Juan Estay
+Desarrollador Full Stack · JUAN.DEV`;
+
+  useEffect(() => { dialog.current.showModal(); }, []);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (busy) return;
+    const action = event.nativeEvent.submitter?.value || "preview";
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const payload = {...quote, ...fields};
+    setError("");
+    setBusy(action);
+    try {
+      if (action === "send") {
+        await api.post("/quotes/email", payload);
+        onClose(fields.email);
+      } else {
+        const {data} = await api.post("/quotes/pdf", payload, {responseType:"blob"});
+        onPreview(URL.createObjectURL(data));
+      }
+    } catch (err) {
+      let detail = err.response?.data;
+      if (detail instanceof Blob) detail = await detail.text().then(JSON.parse).catch(()=>null);
+      setError(detail?.message || "No se pudo confirmar la operación. Revisa tu conexión.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  return <dialog ref={dialog} className="quote-catalog quote-email" aria-labelledby="mail-title"
+    onCancel={e=>{e.preventDefault(); if (!busy) onClose();}}>
+    <form className="quote" onSubmit={submit}>
+      <div className="quote-head">
+        <h2 id="mail-title"><NavIcon name="mail"/>Enviar por correo</h2>
+        <button type="button" aria-label="Cerrar" disabled={!!busy} onClick={()=>onClose()}><NavIcon name="close"/></button>
+      </div>
+      {sender && <p>De · Juan Estay &lt;{sender}&gt;</p>}
+      <label>Para<input type="email" name="email" required maxLength={100} defaultValue={quote.email} placeholder="cliente@empresa.cl"/></label>
+      <label>Asunto<input name="subject" required maxLength={150} defaultValue={`${type} ${quote.ref} | JUAN.DEV`}/></label>
+      <label>Mensaje<textarea name="body" required maxLength={4000} rows={9} defaultValue={body}/></label>
+      <div className="quote-template">
+        <div><b>{quote.ref}.pdf</b><p>{quote.client} · {total}</p></div>
+        <button type="submit" value="preview" disabled={!!busy}>{busy === "preview" ? "Generando…" : "Ver PDF"}</button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <div className="quote-head">
+        <button type="button" disabled={!!busy} onClick={()=>onClose()}>Cancelar</button>
+        <button type="submit" value="send" className="theme-btn-primary" disabled={!!busy}>
+          <NavIcon name="mail" size={17}/>{busy === "send" ? "Enviando…" : "Enviar correo"}
+        </button>
+      </div>
+    </form>
+  </dialog>;
+}

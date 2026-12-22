@@ -118,3 +118,10 @@
 .quote-preview .quote-head {padding:16px;font-size:14px}
 .quote-preview a {color:var(--theme-accent)}
 .quote-preview iframe {width:100%;flex:1;border:0}
+
+.quote-email .quote-template {margin:0;overflow-wrap:anywhere}
+.quote-email textarea {resize:vertical;line-height:1.55}
+.quote-email p {overflow-wrap:anywhere}
+.quote-email [role=alert] {color:var(--theme-danger)}
+body:has(.quote-email[open]) {overflow:hidden}
+.quote-email .quote-head button {padding-inline:14px}
