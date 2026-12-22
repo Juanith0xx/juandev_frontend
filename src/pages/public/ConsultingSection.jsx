@@ -1,3 +1,4 @@
+import { formatMoney } from "../../utils/formatMoney";
 import { useEffect, useState, useRef } from "react";
 import { createConsultingBooking, getConsultingAvailability, getConsultingServices } from "../../services/consultingService";
 import "../../styles/professional-services.css";
@@ -170,5 +171,5 @@ function durationOptions(service) { if (!service) return []; const minimum = Num
 function todayInChile() { const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()); const get = type => parts.find(item => item.type === type)?.value; return `${get("year")}-${get("month")}-${get("day")}`; }
 function formatDate(date) { if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return "—"; const value = new Date(`${date}T12:00:00Z`); return Number.isNaN(value.getTime()) ? "—" : new Intl.DateTimeFormat("es-CL", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Santiago" }).format(value); }
 function formatDuration(minutes) { if (!minutes) return "—"; if (minutes < 60) return `${minutes} min`; const hours = Math.floor(minutes / 60); const remainder = minutes % 60; return remainder ? `${hours} h ${remainder} min` : `${hours} ${hours === 1 ? "hora" : "horas"}`; }
-function formatMoney(value, currency = "CLP") { if (value == null || value === "" || !Number.isFinite(Number(value))) return "—"; try { return new Intl.NumberFormat("es-CL", { style: "currency", currency: currency || "CLP" }).format(Number(value)); } catch { return "—"; } }
+
 export default ConsultingSection;

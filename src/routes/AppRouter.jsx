@@ -1,3 +1,4 @@
+import QuotesPage from "../pages/admin/QuotesPage";
 import { lazy, Suspense } from "react";
 import {
   Route,
@@ -159,6 +160,8 @@ function AppRouter() {
             element={<ServicesAdminPage />}
           />
 
+          <Route
+            path="quotes" element={<QuotesPage />} />
           <Route
             path="consulting-services"
             element={<ConsultingServicesAdminPage />}

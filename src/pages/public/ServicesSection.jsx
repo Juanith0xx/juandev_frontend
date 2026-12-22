@@ -1,3 +1,4 @@
+import AuditPlans from "./AuditPlans";
 import { useEffect, useMemo, useState } from "react";
 import { getPublicServices } from "../../services/servicesService";
 import "../../styles/professional-services.css";
@@ -41,6 +42,7 @@ function ServicesSection() {
         {loading ? <div className="jd-pro-grid" role="status" aria-label="Cargando servicios">{[1, 2, 3].map(n => <div key={n} className="jd-pro-skeleton" />)}</div> : error ? <div className="jd-pro-state" role="alert"><p>{error}</p><button type="button" className="jd-pro-btn theme-btn-secondary" onClick={() => setAttempt(n => n + 1)}>Reintentar</button></div> : ordered.length === 0 ? <p className="jd-pro-state">Próximamente se publicarán los servicios disponibles.</p> : (
           <div className="jd-pro-grid">{ordered.map((service, index) => <ServiceCard key={service.id || `${service.name}-${index}`} service={service} index={index} />)}</div>
         )}
+        <AuditPlans />
         <div className="jd-pro-cta">
           <div><p className="jd-pro-kicker">NEXT PROJECT</p><h3>Conversemos sobre lo que necesitas construir.</h3><p>Podemos revisar tu idea y definir una solución adecuada a tus objetivos.</p></div>
           <div className="jd-pro-actions"><a href="#contacto" className="jd-pro-btn theme-btn-accent">Iniciar conversación <span aria-hidden="true">↗</span></a><a href="#asesorias" className="jd-pro-btn theme-btn-secondary">Agendar asesoría <span aria-hidden="true">↗</span></a></div>

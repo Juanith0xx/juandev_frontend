@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <style>
+    @media (prefers-color-scheme: light) {
+      :root { --logo-fill: #386019; --logo-ink: #fff; }
+    }
+  </style>
+  <g id="mark" fill="var(--logo-fill, #c5f478)">
+    <rect width="19" height="19" rx="4"/>
+    <rect x="21" y="21" width="19" height="19" rx="4"/>
+    <path fill="var(--logo-ink, #101211)" d="M9.5 2.4C7.8 5 4.8 7 4.8 10.2c0 2.3 1.6 4 3.9 4.8V9l.8-2 .8 2v6c2.3-.8 3.9-2.5 3.9-4.8 0-3.2-3-5.2-4.7-7.8Z"/>
+    <path fill="none" stroke="var(--logo-ink, #101211)" stroke-width="2.4" d="M29 25v8a2.5 2.5 0 0 1-5 0M37 27.7c-1-2.7-5.1-2.1-5.1.5 0 2.8 5.1 1.6 5.1 4.8 0 2.8-4.3 3.3-5.6.5"/>
+    <g fill="none" stroke="var(--logo-fill, #c5f478)">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M27.5 4.5 23 9.5l4.5 5m6-10 4.5 5-4.5 5"/>
+      <g stroke-width="1.55">
+        <ellipse cx="9.5" cy="30.5" rx="8.5" ry="3.35"/>
+        <ellipse cx="9.5" cy="30.5" rx="8.5" ry="3.35" transform="rotate(60 9.5 30.5)"/>
+        <ellipse cx="9.5" cy="30.5" rx="8.5" ry="3.35" transform="rotate(-60 9.5 30.5)"/>
+      </g>
+    </g>
+    <circle cx="9.5" cy="30.5" r="1.5"/>
+    <circle cx="30.5" cy="6" r="1.1"/>
+    <circle cx="30.5" cy="9.5" r="1.1"/>
+    <circle cx="30.5" cy="13" r="1.1"/>
+  </g>
+</svg>

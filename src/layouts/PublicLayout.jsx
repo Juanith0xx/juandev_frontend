@@ -3,7 +3,6 @@ import usePublicMotion from '../hooks/usePublicMotion';
 import MobileTabBar from '../components/public/MobileTabBar';
 import { ToastProvider } from '../context/ToastContext';
 import ToastContainer from '../components/ui/ToastContainer';
-import '../styles/public-system.css';
 import '../styles/motion-buttons.css';
 import '../styles/feedback-system.css';
 

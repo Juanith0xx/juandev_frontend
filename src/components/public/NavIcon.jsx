@@ -1,4 +1,7 @@
 const paths = {
+  calendar: 'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M9 15l2 2 4-4',
+  chat: 'M4 4h16v13H9l-5 4z M8 9h8 M8 13h5',
+  more: 'M5 12h.5 M12 12h.5 M19 12h.5',
   home: 'M3 10 12 3l9 7v10H3z M9 20v-7h6v7',
   work: 'M3 7h18v14H3z M8 7V3h8v4 M3 12h18 M10 12v2h4v-2',
   user: 'M20 21v-2a7 7 0 0 0-14 0v2 M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8',

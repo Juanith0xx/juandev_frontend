@@ -1,3 +1,4 @@
+import Brand from "../../components/common/Brand";
 import {
   useState,
 } from "react";
@@ -110,7 +111,7 @@ function LoginPage() {
 
       <main
       className="
-        theme-page
+        jd-admin theme-page
         relative
         flex
         min-h-screen
@@ -121,24 +122,6 @@ function LoginPage() {
         py-14
       "
     >
-      {/* AMBIENT */}
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          left-1/2
-          top-1/2
-          h-[650px]
-          w-[650px]
-          -translate-x-1/2
-          -translate-y-1/2
-          rounded-full
-          bg-[var(--theme-accent-soft)]
-          blur-[150px]
-        "
-      />
-
       {/* TOP ACTIONS */}
 
       <div
@@ -197,20 +180,9 @@ function LoginPage() {
         >
           <Link
             to="/"
-            className="
-              theme-title
-              inline-flex
-              items-center
-              text-lg
-              font-bold
-              tracking-[-0.03em]
-            "
+            className="jd-brand"
           >
-            Juan Estay
-
-            <span className="theme-accent">
-              .
-            </span>
+            <Brand />
           </Link>
 
           <p

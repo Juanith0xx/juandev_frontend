@@ -1,3 +1,4 @@
+import { formatMoney } from "../../utils/formatMoney";
 import {
   useEffect,
   useMemo,
@@ -3362,32 +3363,6 @@ function formatDuration(
   }
 
   return `${hours} h ${remainder} min`;
-}
-
-function formatMoney(
-  value,
-  currency = "CLP"
-) {
-  const numeric =
-    Number(value);
-
-  if (
-    value === undefined ||
-    value === null ||
-    Number.isNaN(numeric)
-  ) {
-    return "—";
-  }
-
-  return new Intl.NumberFormat(
-    "es-CL",
-    {
-      style: "currency",
-      currency:
-        currency || "CLP",
-      maximumFractionDigits: 0,
-    }
-  ).format(numeric);
 }
 
 function formatMode(

@@ -1,3 +1,5 @@
+import { useAuth } from "../../context/AuthContext";
+import Brand from "../common/Brand";
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import ThemeToggle from '../common/ThemeToggle';
@@ -11,6 +13,9 @@ const links = [
 ];
 
 export default function Navbar() {
+  const { isAuthenticated } = useAuth();
+  const adminPath = isAuthenticated ? "/admin" : "/admin/login";
+  const adminLabel = isAuthenticated ? "Abrir panel administrativo" : "Iniciar sesión como administrador";
   const dialog = useRef(null);
   const { pathname, hash } = useLocation();
   const isActive = (href) => href === '/lab' ? pathname === '/lab' || pathname.startsWith('/lab/') : href === '/projects' ? pathname.startsWith('/projects') || hash === '#proyectos' : pathname === '/' && hash === href.slice(1);
@@ -31,13 +36,17 @@ export default function Navbar() {
   return (
     <header className="jd-header" data-motion-navbar>
       <div className="jd-nav-shell">
-        <a href="/#inicio" className="jd-brand" aria-label="Juan Estay — Inicio"><span className="jd-brand-mark">J<span>.</span></span><span>JUAN<span className="theme-accent">.DEV</span><small>SOFTWARE DEVELOPMENT</small></span></a>
+        <a href="/#inicio" className="jd-brand" aria-label="Juan Estay — Inicio"><Brand /></a>
         <nav className="jd-desktop-nav" aria-label="Navegación principal">
           {[...links.slice(1, 5), ['Lab', '/lab']].map(([label, href]) => <a key={href} href={href} aria-current={isActive(href) ? 'location' : undefined}>{label}</a>)}
         </nav>
         <div className="jd-nav-actions">
           <button className="jd-command-trigger" type="button" onClick={openMenu} aria-label="Buscar páginas y abrir menú" aria-haspopup="dialog"><NavIcon name="search" size={18}/><kbd>Ctrl K</kbd></button>
           <ThemeToggle />
+          <Link to={adminPath} className="jd-command-trigger jd-admin-access" aria-label={adminLabel} title={adminLabel}>
+            <NavIcon name="user" size={18} />
+            <span>{isAuthenticated ? "Panel" : "Admin"}</span>
+          </Link>
           <a className="jd-nav-cta" href="/#contacto">Hablemos <NavIcon name="arrow" size={15}/></a>
         </div>
       </div>
@@ -49,7 +58,7 @@ export default function Navbar() {
             {visible.map(([label, href]) => <a key={href} href={href} onClick={() => dialog.current?.close()}>{label}<NavIcon name="arrow" size={16}/></a>)}
             {!visible.length && <p className="theme-muted">No hay coincidencias.</p>}
           </nav>
-          <Link to="/admin/login" className="jd-admin-link" onClick={() => dialog.current?.close()}>Acceso administración <NavIcon name="arrow" size={14}/></Link>
+          <Link to={adminPath} className="jd-admin-link" onClick={() => dialog.current?.close()}>Acceso administración <NavIcon name="arrow" size={14}/></Link>
         </div>
       </dialog>
     </header>

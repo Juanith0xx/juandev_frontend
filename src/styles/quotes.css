@@ -1,0 +1,120 @@
+.quote {
+  max-width: 1140px;
+  margin: 12px auto;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 330px;
+  align-items: start;
+  gap: 28px 36px;
+}
+.quote-head, .quote-meta, .quote-lines div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.quote-head {grid-column: 1/-1; flex-wrap: wrap}
+.quote h1 {font-weight: 750; font-size: clamp(28px,3vw,40px)}
+.quote h2 {display:flex; align-items:center; gap:10px; font-size:20px; font-weight:650; margin-bottom:18px}
+.quote h2 svg {color:var(--theme-accent)}
+.quote fieldset {min-width:0; background:var(--theme-bg-card); border-radius:26px; padding:clamp(18px,2.3vw,32px)}
+.quote label {display:grid; min-width:0; gap:7px; font-size:13px; font-weight:500; color:var(--theme-text-secondary)}
+.quote :is(input,select,textarea) {
+  width:100%; min-width:0; padding:12px 14px; font-size:14px; font-weight:400;
+  color:var(--theme-text-primary); background:var(--theme-bg-input);
+  border:1px solid var(--theme-border); border-radius:14px;
+}
+.quote button {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:10px 18px; border-radius:999px; min-height:44px;
+  font-size:14px; font-weight:600; border:1px solid var(--theme-border);
+}
+.quote button:enabled:hover {border-color:var(--theme-accent)}
+.quote button:disabled {opacity:.6}
+.quote-fields,.quote-row {display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr))}
+.quote-box {margin:26px 0; padding:24px 0; border-block:1px solid var(--theme-border)}
+.quote-row {grid-template-columns:1fr 1fr 1.4fr 44px; align-items:end; margin:18px 0}
+.quote-row label:first-child {grid-column:1/-1}
+.quote-row button {font-size:22px; border:none; color:var(--theme-text-muted); padding:0}
+.quote-row button:hover {background:var(--theme-danger-soft);color:var(--theme-danger)}
+.quote-box > button, .quote-head button {color:var(--theme-accent); background:var(--theme-accent-soft); border-color:transparent}
+.quote-summary {
+  position:sticky; top:88px; padding:26px; border-radius:26px;
+  background:linear-gradient(135deg,var(--theme-accent-soft),transparent 60%),var(--theme-bg-card);
+  color:var(--theme-text-secondary); font-size:14px;
+}
+.quote-meta {font-size:18px; font-weight:650; color:var(--theme-text-primary)}
+.quote-meta span {font:11px var(--jd-mono); color:var(--theme-accent)}
+.quote-lines {padding:22px 0; margin-bottom:20px; border-bottom:1px dashed var(--theme-border-strong)}
+.quote-lines div+div {margin-top:12px}
+.quote-lines span {overflow-wrap:anywhere}
+.quote-lines b {white-space:nowrap; font-weight:500}
+.quote-summary strong {display:block; font-size:36px; line-height:1.2; margin:6px 0 24px; letter-spacing:-.045em; color:var(--theme-text-primary); overflow-wrap:anywhere}
+.quote-summary button {width:100%;margin-top:10px}
+.quote-summary p:not(:empty) {font-size:12px;text-align:center;margin-top:14px}
+@media(max-width:1220px) {
+  .quote {grid-template-columns:minmax(0,1fr);gap:18px}
+  .quote-summary {position:static}
+}
+@media(max-width:680px) {
+  .quote {margin:0 auto}
+  .quote-fields,.quote-row {gap:10px}
+  .quote-row {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quote-row label:first-child,.quote-fields label:nth-child(-n+2) {grid-column:1/-1}
+  .quote :is(input,select,textarea) {font-size:16px; padding:11px 9px}
+  .quote-head button {font-size:12px;padding:8px 12px}
+  .quote-summary {padding:18px}
+}
+
+.quote-template {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:12px; padding:18px; border-radius:18px; margin-bottom:24px;
+  background:var(--theme-accent-soft);
+}
+.quote-template p {color:var(--theme-text-secondary); font-size:13px; margin-top:4px}
+.quote-template button {color:var(--theme-accent); border-color:currentColor}
+.quote-row + .quote-row {border-top:1px solid var(--theme-border); padding-top:18px}
+@media(max-width:680px) {
+  .quote-row button {justify-self:end; width:44px}
+}
+
+.quote-catalog {
+  margin:auto; width:min(600px,94vw); max-height:88dvh; overflow:auto;
+  background:var(--theme-bg-card); color:var(--theme-text-primary);
+  border:1px solid var(--theme-border); border-radius:24px; padding:clamp(16px,3vw,28px);
+}
+.quote-catalog::backdrop {background:rgb(0 0 0 / .55); backdrop-filter:blur(4px)}
+.quote-catalog .quote {grid-template-columns:minmax(0,1fr); gap:16px; margin:0}
+.quote-catalog h2 {margin:0}
+.quote-catalog fieldset {display:grid; gap:16px; padding:0}
+.quote-catalog li {display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-top:1px solid var(--theme-border); overflow-wrap:anywhere}
+.quote-catalog p {font-size:13px; color:var(--theme-text-secondary)}
+.quote-catalog li button {flex:none}
+.quote-uf {display:flex;align-items:center;flex-wrap:wrap;gap:8px;font:12px var(--jd-mono);color:var(--theme-text-secondary);margin-bottom:16px}
+
+.quote-pricing details {border-bottom:1px solid var(--theme-border);padding-bottom:18px;margin-bottom:20px}
+.quote-pricing summary {font-size:17px;font-weight:600;cursor:pointer}
+.quote-pricing details > :not(summary) {margin-top:14px}
+.quote-pricing p {font-size:13px;color:var(--theme-text-secondary)}
+.quote-pricing [role=alert] {color:var(--theme-danger)}
+.quote-payment {display:grid;grid-template-columns:minmax(0,1fr) 100px auto;gap:12px;align-items:end}
+.quote-payment b {padding-bottom:12px;font-size:14px}
+@media(max-width:680px){
+  .quote-payment {grid-template-columns:minmax(0,1fr) 90px}
+  .quote-payment b {grid-column:1/-1;padding:0}
+}
+@media(min-width:1221px){
+  .quote-summary {max-height:calc(100dvh - 112px);overflow:auto}
+}
+
+.quote-mode {display:flex;gap:4px;padding:4px;border-radius:18px;background:var(--theme-bg-secondary);margin-bottom:18px}
+.quote-mode button {flex:1;padding:9px;border:0;border-radius:14px;color:var(--theme-text-secondary)}
+.quote-mode button[aria-pressed=true] {background:var(--theme-accent);color:var(--jd-accent-ink)}
+.proposal-fields {margin-top:24px}
+.proposal-fields > p {margin-bottom:18px}
+.proposal-fields textarea {line-height:1.6;resize:vertical}
+.quote-preview {width:min(960px,96vw);height:92dvh;margin:auto;background:var(--theme-bg-card);color:var(--theme-text-primary);border-radius:16px}
+.quote-preview[open] {display:flex;flex-direction:column}
+.quote-preview::backdrop {background:#0009}
+.quote-preview .quote-head {padding:16px;font-size:14px}
+.quote-preview a {color:var(--theme-accent)}
+.quote-preview iframe {width:100%;flex:1;border:0}

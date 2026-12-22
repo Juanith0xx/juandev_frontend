@@ -1,62 +1,75 @@
+import Brand from "../components/common/Brand";
 import {
-  useState,
+  useEffect, useRef,
 } from "react";
 
 import {
   Link,
   NavLink,
   Outlet,
-  useNavigate,
+  useNavigate, useLocation,
 } from "react-router-dom";
 
 import {
   useAuth,
 } from "../context/AuthContext";
 
+import NavIcon from "../components/public/NavIcon";
 import ThemeToggle from "../components/common/ThemeToggle";
 import Seo from "../components/common/Seo";
 
 const NAVIGATION = [
+  { to: "/admin/quotes", label: "Cotizaciones", menuIcon: "layers" },
   {
     to: "/admin",
     label: "Dashboard",
+    icon: "home",
     end: true,
   },
   {
     to: "/admin/projects",
     label: "Proyectos",
+    menuIcon: "work",
   },
   {
     to: "/admin/bookings",
     label: "Reservas",
+    icon: "calendar",
   },
   {
     to: "/admin/testimonials",
     label: "Testimonios",
+    menuIcon: "chat",
   },
   {
     to: "/admin/leads",
-    label: "Leads",
+    label: "Contactos",
+    icon: "mail",
   },
   {
     to: "/admin/experiences",
     label: "Experiencias",
+    menuIcon: "user",
   },
   {
     to: "/admin/certifications",
     label: "Certificaciones",
+    menuIcon: "shield",
   },
   {
     to: "/admin/services",
     label: "Servicios",
+    menuIcon: "layers",
   },
   {
     to: "/admin/consulting-services",
     label: "Asesorías",
+    icon: "chat",
   },
   {
     to: "/admin/availability",
     label: "Disponibilidad",
+    menuIcon: "calendar",
   },
 ];
 
@@ -69,11 +82,6 @@ function AdminLayout() {
   const navigate =
     useNavigate();
 
-  const [
-    mobileOpen,
-    setMobileOpen,
-  ] = useState(false);
-
   const handleLogout = () => {
     logout();
 
@@ -85,15 +93,10 @@ function AdminLayout() {
     );
   };
 
-  const closeMobile =
-    () => {
-      setMobileOpen(false);
-    };
-
   return (
     <div
       className="
-        theme-page
+        jd-admin theme-page
         min-h-screen
       "
     >
@@ -121,59 +124,10 @@ function AdminLayout() {
           lg:flex-col
         "
       >
-        <SidebarContent
-          onNavigate={() => {}}
-        />
+        <SidebarContent />
       </aside>
 
-      {/* MOBILE OVERLAY */}
-
-      {mobileOpen && (
-        <div
-          className="
-            fixed
-            inset-0
-            z-[80]
-            lg:hidden
-          "
-        >
-          <button
-            type="button"
-            className="
-              absolute
-              inset-0
-              bg-black/55
-              backdrop-blur-sm
-            "
-            aria-label="Cerrar navegación"
-            onClick={
-              closeMobile
-            }
-          />
-
-          <aside
-            className="
-              theme-border
-              absolute
-              inset-y-0
-              left-0
-              flex
-              w-[min(84vw,300px)]
-              flex-col
-              border-r
-              bg-[var(--theme-bg-secondary)]
-              shadow-2xl
-            "
-          >
-            <SidebarContent
-              onNavigate={
-                closeMobile
-              }
-              mobile
-            />
-          </aside>
-        </div>
-      )}
+      <AdminTabs />
 
       {/* CONTENT */}
 
@@ -206,20 +160,6 @@ function AdminLayout() {
               gap-3
             "
           >
-            <button
-              type="button"
-              onClick={() =>
-                setMobileOpen(true)
-              }
-              className="
-                theme-icon-button
-                lg:hidden
-              "
-              aria-label="Abrir navegación"
-            >
-              <MenuIcon />
-            </button>
-
             <div>
               <p
                 className="
@@ -229,7 +169,7 @@ function AdminLayout() {
                   tracking-[0.16em]
                 "
               >
-                Portfolio
+                Juan.dev
               </p>
 
               <p
@@ -309,10 +249,7 @@ function AdminLayout() {
   );
 }
 
-function SidebarContent({
-  onNavigate,
-  mobile = false,
-}) {
+function SidebarContent() {
   return (
     <>
       <div
@@ -326,23 +263,9 @@ function SidebarContent({
         <div>
           <Link
             to="/"
-            onClick={
-              onNavigate
-            }
-            className="
-              theme-title
-              inline-flex
-              items-center
-              text-base
-              font-bold
-              tracking-[-0.03em]
-            "
+            className="jd-brand"
           >
-            Juan Estay
-
-            <span className="theme-accent">
-              .
-            </span>
+            <Brand />
           </Link>
 
           <p
@@ -359,23 +282,9 @@ function SidebarContent({
           </p>
         </div>
 
-        {mobile && (
-          <button
-            type="button"
-            onClick={
-              onNavigate
-            }
-            className="
-              theme-icon-button
-            "
-            aria-label="Cerrar navegación"
-          >
-            <CloseIcon />
-          </button>
-        )}
       </div>
 
-      <nav
+      <nav aria-label="Administración"
         className="
           flex-1
           space-y-1
@@ -389,9 +298,6 @@ function SidebarContent({
             <AdminLink
               key={item.to}
               {...item}
-              onClick={
-                onNavigate
-              }
             />
           )
         )}
@@ -406,9 +312,6 @@ function SidebarContent({
       >
         <Link
           to="/"
-          onClick={
-            onNavigate
-          }
           className="
             theme-text
             flex
@@ -482,38 +385,73 @@ function AdminLink({
   );
 }
 
-function MenuIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      className="h-5 w-5"
-      aria-hidden="true"
-    >
-      <path d="M4 7h16" />
-      <path d="M4 12h16" />
-      <path d="M4 17h16" />
-    </svg>
-  );
-}
+const tabs = NAVIGATION.filter(item => item.icon);
+const extras = NAVIGATION.filter(item => !item.icon);
 
-function CloseIcon() {
+function AdminTabs() {
+  const drawer = useRef(null);
+  const { pathname } = useLocation();
+  const moreActive = extras.some(item => item.to === pathname);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const close = () => drawer.current?.close();
+    close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, [pathname]);
+
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      className="h-5 w-5"
-      aria-hidden="true"
-    >
-      <path d="M6 6l12 12" />
-      <path d="M18 6L6 18" />
-    </svg>
+    <>
+      <nav className="admin-tabs" aria-label="Accesos rápidos">
+        {tabs.map(({ to, end, label, icon }) => (
+          <NavLink key={to} to={to} end={end}>
+            <NavIcon name={icon} />
+            {end ? "Inicio" : label}
+          </NavLink>
+        ))}
+        <button type="button" aria-haspopup="dialog" aria-controls="admin-more"
+          className={moreActive ? "active" : ""}
+          onClick={() => drawer.current.showModal()}>
+          <NavIcon name="menu" />
+          Menú
+        </button>
+      </nav>
+      <dialog ref={drawer} id="admin-more" aria-labelledby="admin-more-title"
+        onClick={event => {
+          if (event.target === event.currentTarget) drawer.current.close();
+        }}>
+        <div className="p-4">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 id="admin-more-title" className="font-semibold">Administración</h2>
+            <button type="button" className="theme-icon-button" aria-label="Cerrar menú"
+              onClick={() => drawer.current.close()}>
+              <NavIcon name="close" />
+            </button>
+          </div>
+          <nav aria-label="Menú de administración">
+            {[
+              ["Gestión comercial", ["quotes", "leads", "bookings", "consulting-services", "availability", "services"]],
+              ["Portafolio", ["projects", "testimonials", "experiences", "certifications"]],
+            ].map(([title, routes]) => (
+              <section key={title}>
+                <h3 className="theme-eyebrow px-3 py-2 text-xs uppercase">{title}</h3>
+                {routes.map(route => {
+                  const item = NAVIGATION.find(entry => entry.to === `/admin/${route}`);
+                  return (
+                    <NavLink key={item.to} to={item.to} onClick={() => drawer.current.close()}>
+                      <NavIcon name={item.icon || item.menuIcon} size={18} />
+                      {item.label}
+                    </NavLink>
+                  );
+                })}
+              </section>
+            ))}
+          </nav>
+          <Link to="/" className="theme-link mt-4 block py-3 text-sm">Ver portafolio ↗</Link>
+        </div>
+      </dialog>
+    </>
   );
 }
 

@@ -102,3 +102,14 @@
 @media(max-width:1023px){.jd-pro-header,.jd-pro-contact-grid,.jd-pro-cta {grid-template-columns:1fr;gap:20px;} .jd-pro-booking-select,.jd-pro-booking-form {padding:22px;} .jd-pro-form-grid {grid-template-columns:1fr;} .jd-pro-consult-option {flex-wrap:wrap;} }
 @media(max-width:700px){.jd-pro-section {scroll-margin-top:90px;} .jd-pro-index{font-size:10px;} .jd-pro-grid,.jd-pro-booking-grid {grid-template-columns:1fr;} .jd-pro-booking-select {border-right:0;border-bottom:1px solid var(--theme-border);} .jd-pro-stepper {padding:12px 10px;gap:4px;} .jd-pro-stepper li {flex-direction:column;text-align:center;font-size:10px;gap:5px;} .jd-pro-stepper li>span:first-child {width:28px;height:28px;} .jd-pro-actions {display:grid;} .jd-pro-cta .jd-pro-btn,.jd-pro-contact-info>.jd-pro-btn,.jd-pro-success .jd-pro-btn {width:100%;justify-content:space-between;} .jd-pro-input {font-size:16px;} .jd-pro-slots {grid-template-columns:repeat(2,minmax(0,1fr));} .jd-pro-consult-option{flex-wrap:nowrap;} .jd-pro-booking-select,.jd-pro-booking-form,.jd-pro-contact-card{padding:17px;} }
 @media(max-width:360px){.jd-pro-consult-option{flex-wrap:wrap;} .jd-pro-wrap{padding-inline:12px;} }
+
+.audit-plans {margin:52px 0 32px;scroll-margin-top:96px}
+.audit-plans h3 {font-size:clamp(26px,3vw,38px);font-weight:700;letter-spacing:-.04em}
+.audit-plans :is(p,small,li) {color:var(--theme-text-secondary)}
+.audit-plans > div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px;margin:22px 0 12px}
+.audit-plans .jd-pro-card {display:flex;flex-direction:column;align-items:start;gap:14px}
+.audit-plans h4 {font-weight:600;font-size:17px}
+.audit-plans strong {color:var(--theme-accent);font-size:34px;letter-spacing:-.04em}
+.audit-plans ul {flex:1;font-size:14px;line-height:1.55;list-style:disc;padding-left:17px}
+.audit-plans li {margin-bottom:8px}
+.audit-plans li::marker {color:var(--theme-accent)}

@@ -11,6 +11,8 @@ import {
 } from "react-router-dom";
 
 import "./index.css";
+import "./styles/public-system.css";
+import "./styles/admin.css";
 
 import App from "./App.jsx";
 

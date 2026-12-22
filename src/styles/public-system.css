@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-/* Scoped to public routes: admin keeps existing global tokens. */
-.jd-public {
+/* Shared portfolio and administration theme. */
+:is(.jd-public, .jd-admin) {
   --theme-bg-page:#101211; --theme-bg-secondary:#151916; --theme-bg-card:#1c201e;
   --theme-bg-elevated:#222823; --theme-bg-input:#151916;
   --theme-text-primary:#f2f4ef; --theme-text-secondary:#b8c2bb;
@@ -14,7 +14,7 @@
   font-family:Geist,system-ui,sans-serif; background:var(--theme-bg-page); color:var(--theme-text-primary);
   min-height:100dvh;
 }
-[data-theme='light'] .jd-public {
+[data-theme='light'] :is(.jd-public, .jd-admin) {
   --theme-bg-page:#f2f4ef; --theme-bg-secondary:#e7ebe4; --theme-bg-card:#fff;
   --theme-bg-elevated:#fff; --theme-bg-input:#f8faf6;
   --theme-text-primary:#162019; --theme-text-secondary:#435148; --theme-text-muted:#526258; --theme-text-subtle:#5f6e63;
@@ -27,7 +27,8 @@
 .jd-header {position:fixed;inset:0 0 auto;z-index:50;padding:16px 24px 0;pointer-events:none}
 .jd-nav-shell {pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(100%,1200px);margin:auto;padding:12px 16px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-bg-page)}
 .jd-brand {display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:800;letter-spacing:-.04em;white-space:nowrap;color:var(--theme-text-primary)}
-.jd-brand-mark {display:grid;place-items:center;width:38px;height:38px;background:var(--theme-accent);color:var(--jd-accent-ink);border-radius:7px;font-size:24px;letter-spacing:-.12em;display:block;text-align:center;line-height:38px}
+.jd-brand-mark {display:block;flex:none;width:40px;height:40px;--logo-fill:var(--theme-accent);--logo-ink:var(--jd-accent-ink)}
+.jd-brand {text-align:left;line-height:1.25}
 .jd-brand small {display:block;font:500 8px/1.5 var(--jd-mono);color:var(--theme-text-muted);letter-spacing:.04em}
 .jd-desktop-nav,.jd-nav-actions {display:flex;align-items:center;gap:20px}
 .jd-desktop-nav a {font-size:13px;font-weight:500;color:var(--theme-text-secondary)}
@@ -62,7 +63,7 @@
 .jd-public .jd-container {width:min(100% - 64px,1240px)}
 .jd-public .jd-header {padding:0; background:var(--theme-bg-page); border-bottom:1px solid var(--theme-border); pointer-events:auto}
 .jd-public .jd-nav-shell {width:min(100% - 64px,1240px); min-height:76px; padding:0; border:0; border-radius:0; gap:24px}
-.jd-public .jd-brand-mark {border-radius:4px; width:35px; height:35px; line-height:35px}
+
 .jd-public .jd-desktop-nav {gap:clamp(14px,2vw,27px)}
 .jd-public .jd-desktop-nav a {position:relative; padding:27px 0; white-space:nowrap}
 .jd-public .jd-desktop-nav a[aria-current] {color:var(--theme-accent)}
@@ -160,4 +161,13 @@
   .jd-home-index,.jd-work-transition {font-size:8px}
   .jd-profile-identity strong {font-size:16px}
   .jd-editorial-copy {padding-inline:13px}
+}
+
+.jd-public .jd-admin-access {font-size:13px;font-weight:600}
+.jd-public .jd-admin-access:hover {color:var(--theme-accent);border-color:currentColor}
+@media(max-width:1150px) {
+  .jd-public .jd-admin-access span, .jd-public .jd-command-trigger kbd {display:none}
+}
+@media(max-width:359px) {
+  .jd-public .jd-nav-actions {gap:3px}
 }

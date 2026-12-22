@@ -1,3 +1,4 @@
+import { formatMoney } from "../../utils/formatMoney";
 import {
   useEffect,
   useMemo,
@@ -42,7 +43,7 @@ const INITIAL_FORM = {
   description: "",
   minimum_duration_minutes: 60,
   hourly_rate: "",
-  currency: "CLP",
+  currency: "UF",
   mode: "ONLINE",
   location_text: "",
   icon: "",
@@ -141,28 +142,19 @@ function ConsultingServicesAdminPage() {
             service.is_active
         );
 
-      const rates =
-        active
-          .map((service) =>
-            Number(
-              service.hourly_rate
-            )
-          )
-          .filter(
-            (rate) =>
-              Number.isFinite(rate)
-          );
-
-      const averageRate =
-        rates.length > 0
-          ? rates.reduce(
-              (
-                total,
-                rate
-              ) => total + rate,
-              0
-            ) / rates.length
-          : null;
+      const rates = new Map();
+      for (const service of active) {
+        const currency = service.currency || "CLP";
+        const rate = Number(service.hourly_rate);
+        if (!Number.isFinite(rate)) continue;
+        const group = rates.get(currency) || { total: 0, count: 0 };
+        group.total += rate;
+        group.count++;
+        rates.set(currency, group);
+      }
+      const averageRate = Array.from(rates, ([currency, { total, count }]) =>
+        formatMoney(total / count, currency)
+      ).join(" · ");
 
       return {
         total:
@@ -410,15 +402,7 @@ function ConsultingServicesAdminPage() {
 
         <MetricCard
           label="Tarifa promedio"
-          value={
-            metrics.averageRate ===
-            null
-              ? "—"
-              : formatMoney(
-                  metrics.averageRate,
-                  "CLP"
-                )
-          }
+          value={metrics.averageRate || "—"}
           compact
         />
       </div>
@@ -936,6 +920,7 @@ function ConsultingServiceModal({
     setForm((current) => ({
       ...current,
 
+      ...(name === "currency" ? { hourly_rate: "" } : {}),
       [name]:
         type === "checkbox"
           ? checked
@@ -989,6 +974,8 @@ function ConsultingServiceModal({
     ) {
       return "La duración mínima debe estar entre 30 y 480 minutos.";
     }
+
+    if (form.hourly_rate === "") return "Ingresa la tarifa por hora.";
 
     const hourlyRate =
       Number(form.hourly_rate);
@@ -1475,21 +1462,28 @@ function ConsultingServiceModal({
                   handleChange
                 }
                 min="0"
-                step="1"
-                placeholder="50000"
+                step={form.currency === "CLP" ? "1" : "0.01"}
+                placeholder={form.currency === "UF" ? "1,25" : "50000"}
               />
 
-              <Field
-                label="Moneda"
-                name="currency"
-                value={
-                  form.currency
-                }
-                onChange={
-                  handleChange
-                }
-                placeholder="CLP"
-              />
+              <label className="block text-xs font-medium theme-text">
+                Moneda
+                <select
+                  name="currency"
+                  value={form.currency}
+                  onChange={handleChange}
+                  className="theme-input mt-2 block w-full rounded-xl border px-4 py-3.5 text-sm"
+                >
+                  <option value="UF">UF</option>
+                  <option value="CLP">CLP</option>
+                  {service?.currency && !["UF", "CLP"].includes(service.currency) && (
+                    <option value={service.currency}>{service.currency}</option>
+                  )}
+                </select>
+              </label>
+              <p className="theme-muted text-xs sm:col-span-2">
+                Al cambiar de moneda, ingresa la nueva tarifa. No se convierte automáticamente.
+              </p>
             </div>
 
             <SectionTitle>
@@ -2958,44 +2952,6 @@ function calculatePrice(
       (duration / 60)
     ).toFixed(2)
   );
-}
-
-function formatMoney(
-  value,
-  currency = "CLP"
-) {
-  if (
-    value === null ||
-    value === undefined ||
-    value === ""
-  ) {
-    return "—";
-  }
-
-  const numeric =
-    Number(value);
-
-  if (
-    Number.isNaN(numeric)
-  ) {
-    return "—";
-  }
-
-  try {
-    return new Intl.NumberFormat(
-      "es-CL",
-      {
-        style: "currency",
-        currency:
-          currency || "CLP",
-        maximumFractionDigits: 0,
-      }
-    ).format(numeric);
-  } catch {
-    return `${numeric} ${
-      currency || ""
-    }`.trim();
-  }
 }
 
 export default ConsultingServicesAdminPage;
