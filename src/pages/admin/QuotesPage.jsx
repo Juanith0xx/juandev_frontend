@@ -1,3 +1,4 @@
+import {useLocation} from "react-router-dom";
 import QuoteHistory from "./QuoteHistory";
 import QuoteEmail from "./QuoteEmail";
 import { auditPlans } from "../../services/auditPlans";
@@ -18,8 +19,17 @@ const blank = () => ({ name: "", unit: "fixed", qty: 1, rate: "" });
 const reference = () => "COT-" + Date.now().toString(36).toUpperCase();
 
 export default function QuotesPage() {
-  const [historyOpen,setHistoryOpen] = useState(false);
+  const location=useLocation();
+  const {contact,quoteRef} = location.state || {};
+  const [historyOpen,setHistoryOpen] = useState(Boolean(quoteRef));
+  useEffect(()=>{if(quoteRef)setHistoryOpen(true)},[location.key,quoteRef]);
   const form = useRef(null);
+  useEffect(()=>{
+    if (contact) {
+      form.current.elements.namedItem("client").value=contact.name;
+      form.current.elements.namedItem("phone").value=contact.phone || "";
+    }
+  },[contact]);
   function copyQuote(q,edit) {
     form.current.elements.namedItem("client").value = q.client;
     form.current.elements.namedItem("days").value = q.days;
@@ -39,7 +49,7 @@ export default function QuotesPage() {
   const [detailed,setDetailed] = useState(false);
   const [proposal,setProposal] = useState(proposalTemplate);
   const [outgoing,setOutgoing] = useState(null);
-  const [recipient,setRecipient] = useState("");
+  const [recipient,setRecipient] = useState(contact?.email || "");
   const [historyRef,setHistoryRef] = useState("");
   const [preview,setPreview] = useState("");
   const viewer = useRef(null);
@@ -208,7 +218,7 @@ export default function QuotesPage() {
   }
 
   return <>
-    {historyOpen && <QuoteHistory mail={mail} onPreview={(url,code)=>{setHistoryRef(code);setPreview(url)}}
+    {historyOpen && <QuoteHistory initialSearch={quoteRef} mail={mail} onPreview={(url,code)=>{setHistoryRef(code);setPreview(url)}}
       onSend={row=>{setHistoryOpen(false);setOutgoing({...row.snapshot,historyId:row.id,historyTotal:row.total})}}
       onCopy={copyQuote} onClose={()=>setHistoryOpen(false)}/> }
     {outgoing && <QuoteEmail quote={outgoing} sender={correo.sender} signature={correo.signature} total={formatMoney(Number(outgoing.historyTotal ?? total),outgoing.currency)}

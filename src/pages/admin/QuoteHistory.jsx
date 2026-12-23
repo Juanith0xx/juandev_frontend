@@ -10,9 +10,9 @@ const timestamp = new Intl.DateTimeFormat("es-CL", {
 });
 const actions = {saved:"Guardada",pdf:"PDF generado",sent:"Correo enviado"};
 
-export default function QuoteHistory({onClose,onCopy,onPreview,onSend,mail}) {
+export default function QuoteHistory({initialSearch="",onClose,onCopy,onPreview,onSend,mail}) {
   const dialog = useRef(null);
-  const [filter,setFilter] = useState({search:"",offset:0,status:"",versions:false});
+  const [filter,setFilter] = useState({search:initialSearch,offset:0,status:"",versions:false});
   const [page,setPage] = useState(null);
   const [notice,setNotice] = useState("");
   const [busy,setBusy] = useState(false);
@@ -36,9 +36,12 @@ export default function QuoteHistory({onClose,onCopy,onPreview,onSend,mail}) {
   async function update() {
     setBusy(true);
     try {
-      await api.patch("/quotes/history/"+change.id,{status:change.status,reason:change.reason});
+      const markLost=change.status==="rejected" && Boolean(change.markLost);
+      const {data}=await api.patch("/quotes/history/"+change.id,{status:change.status,reason:change.reason,markLost});
       refresh({});
-      setNotice("Estado actualizado.");
+      const stage={WON:"Ganado",LOST:"Perdido",QUOTATION:"Cotización"}[data?.stage];
+      setNotice(stage ? "Estado actualizado. CRM · "+stage :
+        markLost ? "Cotización rechazada. Se conservó la etapa del contacto ganado." : "Estado actualizado.");
     } catch {setNotice("No se pudo guardar el estado. Actualiza el historial.")}
     finally {setBusy(false)}
   }
@@ -103,6 +106,12 @@ export default function QuoteHistory({onClose,onCopy,onPreview,onSend,mail}) {
               </select>
               {change.status==="rejected" && <textarea aria-label="Motivo de rechazo" placeholder="Motivo de rechazo (opcional)" maxLength={300}
                 value={change.reason} onChange={e=>setChange({...change,reason:e.target.value})}/>}
+              {change.status==="rejected" && q.email && <label className="qh-loss">
+                <input type="checkbox" checked={Boolean(change.markLost)}
+                  onChange={e=>setChange({...change,markLost:e.target.checked})}/>
+                Marcar también como perdido en el CRM (excepto clientes ganados)
+              </label>}
+              {!q.email && <p>Sin correo asociado. Solo se actualizará la cotización.</p>}
               <div className="qh-actions"><button disabled={busy} onClick={()=>setChange(null)}><FiX aria-hidden="true"/>Cancelar</button>
                 <button disabled={busy} className="theme-btn-primary" onClick={update}><FiCheck aria-hidden="true"/>Guardar estado</button></div>
             </>}

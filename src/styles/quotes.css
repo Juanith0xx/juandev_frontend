@@ -184,3 +184,5 @@ body:has(.quote-email[open]) {overflow:hidden}
   .quote-history .qh-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .quote-history .qh-actions button:last-child:nth-child(odd) {grid-column:1/-1}
 }
+.quote-history .quote .qh-loss {display:flex;align-items:center;gap:10px;cursor:pointer}
+.quote-history .qh-loss input {width:18px;height:18px;padding:0;accent-color:var(--theme-accent)}

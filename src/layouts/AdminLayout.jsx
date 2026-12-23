@@ -1,3 +1,4 @@
+import Notifications from "./Notifications";
 import Brand from "../components/common/Brand";
 import {
   useEffect, useRef,
@@ -20,6 +21,7 @@ import Seo from "../components/common/Seo";
 
 const NAVIGATION = [
   { to: "/admin/quotes", label: "Cotizaciones", menuIcon: "layers" },
+  { to: "/admin/crm", label: "CRM", menuIcon: "user" },
   {
     to: "/admin",
     label: "Dashboard",
@@ -192,6 +194,7 @@ function AdminLayout() {
               sm:gap-3
             "
           >
+            <Notifications key={user?.id || user?.email} account={user?.id || user?.email}/>
             <ThemeToggle />
 
             <span

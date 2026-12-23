@@ -1,0 +1,31 @@
+.jd-alerts {position:relative;flex:none;color:var(--theme-text-primary)}
+.jd-bell,.jd-inbox {background:var(--theme-bg-card);border:1px solid var(--theme-border)}
+.jd-bell {display:grid;place-items:center;width:40px;height:40px;border-radius:12px;position:relative}
+.jd-bell:hover,.jd-bell[aria-expanded=true] {color:var(--theme-accent);border-color:var(--theme-accent)}
+.jd-bell b {position:absolute;right:-5px;top:-5px;min-width:19px;padding:2px 4px;background:var(--theme-accent);color:var(--theme-bg-card);border-radius:20px;font:700 11px/15px system-ui}
+.jd-inbox {position:absolute;right:0;top:50px;width:370px;max-height:calc(100dvh - 100px);display:flex;flex-direction:column;overflow:hidden;border-radius:18px;box-shadow:0 16px 46px #0002}
+.jd-inbox>div,.jd-inbox button {display:flex;align-items:center;gap:8px}
+.jd-inbox>div {justify-content:space-between;padding:4px 16px}
+.jd-inbox button {min-height:40px;color:var(--theme-accent);font-size:13px;font-weight:600}
+.jd-inbox button:disabled {opacity:.55}
+.jd-inbox ul {overflow:auto;overscroll-behavior:contain}
+.jd-inbox li button {width:100%;padding:14px 18px;gap:14px;text-align:left;border-top:1px solid var(--theme-border)}
+.jd-inbox li button:hover {background:var(--theme-accent-soft)}
+.jd-inbox li button>span {display:grid;gap:3px;flex:1;color:var(--theme-text-primary);overflow-wrap:anywhere;font-weight:400}
+.jd-inbox p {padding:20px}
+.jd-inbox small,.jd-inbox p {color:var(--theme-text-secondary);font-size:12px}
+.jd-inbox i {background:var(--theme-accent);width:7px;height:7px;border-radius:50%}
+@media(max-width:720px){.jd-inbox {position:fixed;top:66px;right:12px;width:min(370px,calc(100vw - 24px))}}
+.jd-inbox {top:54px;overflow-y:auto;overscroll-behavior:contain}
+.jd-inbox .jd-inbox-head {padding:10px 12px 10px 20px;border-bottom:1px solid var(--theme-border);justify-content:flex-start;gap:10px}
+.jd-inbox-head>svg {color:var(--theme-accent)}
+.jd-inbox-head button {margin-left:auto;width:40px;justify-content:center;border-radius:10px}
+.jd-inbox-head button:hover {background:var(--theme-accent-soft)}
+.jd-inbox .jd-inbox-state {flex-direction:column;justify-content:center;text-align:center;padding:26px 22px 30px;gap:8px;font-size:14px;line-height:1.5}
+.jd-inbox-state>span {display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--theme-accent-soft);color:var(--theme-accent);margin-bottom:5px}
+.jd-inbox-state small {font-size:13px;max-width:270px}
+.jd-inbox-state button {margin-top:8px;border:1px solid var(--theme-border);padding:0 18px;border-radius:8px;background:var(--theme-accent-soft)}
+.jd-inbox-state button:hover {border-color:var(--theme-accent)}
+@media(max-width:720px){.jd-inbox {top:70px}}
+.jd-inbox li button .jd-inbox-stage {color:var(--theme-accent);font-weight:600}
+.jd-inbox-task {margin:3px 0;line-height:1.5;white-space:pre-wrap}
