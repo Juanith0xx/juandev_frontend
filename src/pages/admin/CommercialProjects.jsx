@@ -55,7 +55,7 @@ function Details({project:p,onClose,onChange}){
     </div>
     {p.plan?.length>0 && <p>Plan acordado · {p.plan.map(m=>m.name+" "+m.percent+" %").join(" · ")}</p>}
     {error && <p role="alert">{error}</p>}
-    <ProjectWorkflow project={p} busy={busy} setBusy={setBusy} onSaved={updated=>{
+    <ProjectWorkflow onDelivery={update=>onChange({...p,...update})} project={p} busy={busy} setBusy={setBusy} onSaved={updated=>{
       setStage(updated.stage);
       setProgress(updated.progress);
       onChange({...p,...updated});
@@ -87,7 +87,8 @@ function Details({project:p,onClose,onChange}){
         <h3>Actividad</h3>
         {p.events.map((ev,i)=><div key={i} className="cp-event">
           <small>{new Date(ev.at).toLocaleString("es-CL",{hourCycle:"h23",timeZone:"America/Santiago"})}</small>
-          <strong>{ev.action==="workflow"?ev.name+" · "+ev.completed+"/"+ev.count+" tareas · "+ev.progress+" %":ev.action==="created"?"Proyecto creado":ev.action==="payment"?"Pago recibido · "+money(ev.amount):stages[ev.stage]+" · "+ev.progress+" %"}</strong>
+          <strong>{ev.action==="report"?ev.kind+" enviado · "+ev.progress+" %":ev.action==="workflow"?ev.name+" · "+ev.completed+"/"+ev.count+" tareas · "+ev.progress+" %":ev.action==="created"?"Proyecto creado":ev.action==="payment"?"Pago recibido · "+money(ev.amount):stages[ev.stage]+" · "+ev.progress+" %"}</strong>
+          {ev.action==="report" && <><small>Para · {ev.email}</small><span>{ev.subject}</span><small>{ev.filename} · Versión {ev.revision}</small></>}
           {ev.action==="update" && <small>Inicio {date(ev.starts)} · Entrega {date(ev.deadline)}</small>}
           {ev.note && <p>{ev.note}</p>}
         </div>)}
@@ -107,9 +108,14 @@ export default function CommercialProjects(){
   useEffect(()=>setSelected(location.state?.ref),[location.key,location.state]);
   useEffect(()=>{
     let active=true;
-    api.get(url).then(({data})=>{if(active)setRows(data)}).catch(()=>{if(active)setError(true)});
+    setRows(null);
+    api.get(url,{params:selected?{ref:selected}:{summary:1}}).then(({data})=>{
+      if(!active)return;
+      if(selected && !data.some(p=>p.ref===selected))setSelected(null);
+      else setRows(data);
+    }).catch(()=>{if(active)setError(true)});
     return ()=>{active=false};
-  },[version]);
+  },[version,selected]);
   function reload(){setError(false);setRows(null);setVersion(v=>v+1)}
   const project=rows?.find(p=>p.ref===selected);
   const visible=rows?.filter(p=>(!filter || p.stage===filter) &&

@@ -25,9 +25,7 @@
 .wf summary {cursor:pointer;justify-content:space-between;font-weight:600;padding:14px 0;font-size:14px}
 .wf summary:before {content:"›";font-size:20px;color:var(--theme-accent)}
 .wf details[open] summary:before {transform:rotate(90deg)}
-.wf summary span {flex:1}
 .wf summary svg {display:inline}
-.wf summary small {white-space:nowrap}
 .wf-done summary,.wf [role=status] {color:var(--theme-accent)}
 .wf details>*:not(summary) {margin-bottom:12px}
 .wf .wf-task input[type=checkbox] {width:19px;height:19px;padding:0;flex:none;accent-color:var(--theme-accent)}
@@ -35,3 +33,46 @@
 .wf .wf-task button {padding:8px;min-width:38px}
 .wf-save {position:sticky;bottom:8px;padding:10px;background:var(--theme-bg-card);border:1px solid var(--theme-border);border-radius:14px;z-index:1}
 @media(max-width:768px){.wf-picker {grid-template-columns:minmax(0,1fr)}.wf-save {bottom:84px}.wf-save button {flex:1;padding:8px;font-size:12px}}
+.cp progress {
+  appearance:none;border:0;border-radius:8px;overflow:hidden;height:8px;
+  background:var(--theme-accent-soft);margin-top:5px
+}
+.cp progress::-webkit-progress-bar {background:transparent}
+.cp progress::-webkit-progress-value {background:var(--theme-accent);border-radius:8px}
+.cp progress::-moz-progress-bar {background:var(--theme-accent);border-radius:8px}
+.wf summary {display:grid;grid-template-columns:auto auto minmax(0,1fr) auto}
+.wf summary::-webkit-details-marker {display:none}
+.wf summary .wf-icon {width:36px;height:36px;padding:9px;border-radius:9px;background:var(--theme-accent-soft);color:var(--theme-accent)}
+.wf summary small {margin-top:4px}
+.wf-meta {text-align:right;font-size:13px}
+.wf-meta svg {vertical-align:-2px}
+.wf-meta .wf-late {color:var(--theme-text-primary);font-weight:650;text-decoration:underline #dc8041 2px;text-underline-offset:3px}
+.wf-select {position:relative;min-width:0}
+.wf-select small {margin-bottom:8px}
+.wf .wf-select button {
+  width:100%;justify-content:space-between;text-align:left;border-radius:12px;
+  background:var(--theme-bg-input);border:1px solid var(--theme-border);
+  color:var(--theme-text-primary);font-weight:400;white-space:normal;overflow-wrap:anywhere
+}
+.wf-select svg {flex:none;color:var(--theme-accent)}
+.wf-select [role=group] {
+  position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:3;
+  max-height:min(42vh,340px);overflow:auto;background:var(--theme-bg-card);
+  padding:6px;border:1px solid var(--theme-border);border-radius:14px;box-shadow:0 12px 30px #0002
+}
+.wf-select [role=group] button {border:none;background:transparent;border-radius:8px}
+.wf-select [role=group] button:is(:hover,:focus-visible,[aria-pressed=true]) {background:var(--theme-accent-soft);color:var(--theme-accent);font-weight:600}
+@media(max-width:640px){
+  .wf summary {grid-template-columns:auto auto minmax(0,1fr);gap:8px}
+  .wf-meta {grid-column:3;text-align:left}
+}
+.wf-findings {display:grid;gap:12px;border-top:1px solid var(--theme-border);padding-top:12px}
+.wf-findings h4 {font-weight:600;font-size:14px}
+.wf-findings fieldset {display:grid;gap:12px;min-width:0;padding:14px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-bg-card)}
+.wf-findings img {max-width:100%;max-height:270px;object-fit:contain;border-radius:8px}
+.wf-findings label svg {display:inline;vertical-align:middle}
+.wf-findings input::file-selector-button {cursor:pointer;color:var(--theme-accent);margin-right:8px;font-weight:600}
+.wf-report {background:var(--theme-accent-soft);padding:16px;border-radius:14px}
+.wf-report nav {gap:8px}
+.wf-report nav button {background:var(--theme-bg-card);border-radius:7px}
+.wf-report small {margin-top:4px}

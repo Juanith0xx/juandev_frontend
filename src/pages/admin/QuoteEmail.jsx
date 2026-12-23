@@ -3,14 +3,20 @@ import { useEffect, useRef, useState } from "react";
 import api from "../../api/axios";
 import NavIcon from "../../components/public/NavIcon";
 
-export default function QuoteEmail({quote, sender, signature, total, onClose, onPreview}) {
+export default function QuoteEmail({quote, sender, signature, total, report, onClose, onPreview}) {
   const {theme} = useTheme();
   const dialog = useRef(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const type = quote.proposal ? "Propuesta comercial" : "Cotización";
+  const type = report?.kind || (quote.proposal ? "Propuesta comercial" : "Cotización");
   const greeting = quote.proposal?.contact?.trim() ? `Hola, ${quote.proposal.contact.trim()}:` : "Hola,";
-  const body = `${greeting}
+  const body = report ? `Hola, ${quote.client.trim()}:
+
+Adjunto el ${type.toLowerCase()} del proyecto «${report.name}». El avance registrado es del ${report.progress} %. En el documento encontrarás el detalle de las etapas y las recomendaciones disponibles.
+
+Quedo atento a tus consultas.
+
+Saludos cordiales,` : `${greeting}
 
 Adjunto la ${type.toLowerCase()} para ${quote.client.trim()}. En el PDF encontrarás el detalle de los servicios, la inversión y las condiciones de pago.
 
@@ -30,16 +36,20 @@ Saludos cordiales,`;
     setBusy(action);
     try {
       if (action === "send") {
-        const {data} = await api.post("/quotes/email", payload);
-        onClose(fields.email,data.saved);
+        const {data} = report
+          ? await api.post(report.url+"/email",{...fields,theme,revision:report.revision})
+          : await api.post("/quotes/email", payload);
+        onClose(fields.email,data.saved,data);
       } else {
-        const {data} = await api.post("/quotes/pdf", payload, {responseType:"blob"});
+        const {data} = report
+          ? await api.get(report.url,{responseType:"blob",params:{revision:report.revision}})
+          : await api.post("/quotes/pdf", payload, {responseType:"blob"});
         onPreview(URL.createObjectURL(data));
       }
     } catch (err) {
       let detail = err.response?.data;
       if (detail instanceof Blob) detail = await detail.text().then(JSON.parse).catch(()=>null);
-      setError(detail?.message || "No se pudo confirmar la operación. Revisa tu conexión.");
+      setError(detail?.message || (report && action==="send" ? "Revisa Enviados en Gmail antes de reintentar. No se pudo confirmar el envío." : "No se pudo confirmar la operación. Revisa tu conexión."));
     } finally {
       setBusy("");
     }
@@ -79,7 +89,7 @@ Saludos cordiales,`;
         </a>
       </section>}
       <div className="quote-template">
-        <div><b>{quote.ref}.pdf</b><p>{quote.client} · {total}</p></div>
+        <div><b>{report?"Informe-":""}{quote.ref}.pdf</b><p>{quote.client} · {total}</p></div>
         <button type="submit" value="preview" disabled={!!busy}>{busy === "preview" ? "Generando…" : "Ver PDF"}</button>
       </div>
       {error && <p role="alert">{error}</p>}
