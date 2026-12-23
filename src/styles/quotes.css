@@ -186,3 +186,8 @@ body:has(.quote-email[open]) {overflow:hidden}
 }
 .quote-history .quote .qh-loss {display:flex;align-items:center;gap:10px;cursor:pointer}
 .quote-history .qh-loss input {width:18px;height:18px;padding:0;accent-color:var(--theme-accent)}
+.qh-status-row {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.quote-history .qh-status-row button,.quote-history .qh-empty button {background:var(--theme-accent-soft);color:var(--theme-accent);padding:8px 12px}
+.qh-empty,.qh-editor {display:grid;gap:12px;padding:16px;border:1px solid var(--theme-border);border-radius:12px;margin-top:8px}
+.qh-empty {justify-items:start}
+.quote-history .qh-editor .qh-actions {display:flex;flex-wrap:wrap}

@@ -13,7 +13,7 @@ const channels={
   Reunión:["Reunión",FiCalendar],
   Otro:["Otro seguimiento",FiClock]
 };
-const icons={quote:FiFileText,meeting:FiCalendar,followup:FiClock};
+const icons={delivery:FiCalendar,quote:FiFileText,meeting:FiCalendar,followup:FiClock};
 export default function Notifications({account}){
   const storage="crm-read:"+account;
   const [read,setRead]=useState(()=>{
@@ -82,7 +82,8 @@ export default function Notifications({account}){
   function visit(item){
     mark(item.id);
     setOpen(false);
-    if(item.kind==="quote")navigate("/admin/quotes",{state:{quoteRef:item.ref}});
+    if(item.kind==="delivery")navigate("/admin/commercial-projects",{state:{ref:item.ref}});
+    else if(item.kind==="quote")navigate("/admin/quotes",{state:{quoteRef:item.ref}});
     else navigate("/admin/crm",{state:{alertEmail:item.email}});
   }
   return <div className="jd-alerts" ref={root}>
@@ -102,13 +103,13 @@ export default function Notifications({account}){
         !items.length ? <div className="jd-inbox-state" role="status">
           <span><FiCheckCircle size={23}/></span>
           <strong>Estás al día</strong>
-          <small>Sin seguimientos pendientes, reuniones próximas ni cotizaciones vencidas.</small>
+          <small>No tienes avisos pendientes.</small>
         </div> : <>
           <div><small>{unread} sin leer</small><button disabled={!unread} onClick={()=>mark()}><FiCheck/>Marcar todas como leídas</button></div>
           <ul>{items.map(item=>{
             const followup=item.kind==="followup";
             const [action,Icon]=followup ? (channels[item.channel] || ["Contactar",FiClock]) : ["",icons[item.kind]];
-            const title=item.kind==="quote"?"Cotización vencida":item.kind==="meeting"?"Reunión confirmada":action+(item.overdue?" · Atrasado":" · Hoy");
+            const title=item.kind==="delivery"?(item.overdue?"Entrega atrasada":"Entrega próxima"):item.kind==="quote"?"Cotización vencida":item.kind==="meeting"?"Reunión confirmada":action+(item.overdue?" · Atrasado":" · Hoy");
             return <li key={item.id}><button onClick={()=>visit(item)}>
               <Icon size={18}/><span><strong>{title}</strong><span>{item.name}</span>
                 {stages[item.stage] && <small className="jd-inbox-stage">Etapa comercial · {stages[item.stage]}</small>}

@@ -1,3 +1,4 @@
+import CommercialProjects from "../pages/admin/CommercialProjects";
 import CrmPage from "../pages/admin/CrmPage";
 import QuotesPage from "../pages/admin/QuotesPage";
 import { lazy, Suspense } from "react";
@@ -163,6 +164,7 @@ function AppRouter() {
 
           <Route
             path="quotes" element={<QuotesPage />} />
+          <Route path="commercial-projects" element={<CommercialProjects />} />
           <Route path="crm" element={<CrmPage />} />
           <Route
             path="consulting-services"

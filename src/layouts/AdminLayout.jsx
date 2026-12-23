@@ -22,6 +22,7 @@ import Seo from "../components/common/Seo";
 const NAVIGATION = [
   { to: "/admin/quotes", label: "Cotizaciones", menuIcon: "layers" },
   { to: "/admin/crm", label: "CRM", menuIcon: "user" },
+  { to: "/admin/commercial-projects", label: "Proyectos comerciales", menuIcon: "work" },
   {
     to: "/admin",
     label: "Dashboard",

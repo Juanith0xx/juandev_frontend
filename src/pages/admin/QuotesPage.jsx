@@ -21,7 +21,7 @@ const reference = () => "COT-" + Date.now().toString(36).toUpperCase();
 export default function QuotesPage() {
   const location=useLocation();
   const {contact,quoteRef} = location.state || {};
-  const [historyOpen,setHistoryOpen] = useState(Boolean(quoteRef));
+  const [historyOpen,setHistoryOpen] = useState(Boolean(quoteRef || location.state?.openHistory));
   useEffect(()=>{if(quoteRef)setHistoryOpen(true)},[location.key,quoteRef]);
   const form = useRef(null);
   useEffect(()=>{
