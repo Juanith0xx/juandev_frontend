@@ -142,3 +142,45 @@ body:has(.quote-email[open]) {overflow:hidden}
   .quote-signature div {flex:1;min-width:0}
   .quote-signature .signature-qr {width:100%;justify-items:center;margin-top:8px}
 }
+
+.quote-catalog.quote-history {width:min(760px,94vw)}
+.quote-history .qh-tools {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.quote-history .quote li {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
+.quote-history .qh-actions {display:flex;flex-wrap:wrap;gap:6px}
+.quote-history .qh-actions button {padding:8px 12px;font-size:13px}
+@media(max-width:560px){.quote-history .qh-tools {grid-template-columns:minmax(0,1fr)}}
+
+.quote-history .qh-details {
+  display:grid; grid-template-columns: minmax(165px,32%) minmax(0,1fr);
+  gap:10px 16px; align-items:center; font-size:14px;
+}
+.qh-details dt {color:var(--theme-text-secondary);font-size:13px}
+.qh-details dd {margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.qh-details dd strong {font-size:17px}
+.qh-state::after {
+  content:""; display:inline-block; width:8px; height:8px; margin-inline-start:8px;
+  vertical-align:middle; border-radius:50%; background:var(--status-dot,var(--theme-accent));
+}
+.qh-state[data-state=draft] {--status-dot:var(--theme-text-secondary)}
+.qh-state[data-state=sent] {--status-dot:#408bea}
+.qh-state[data-state=rejected] {--status-dot:#e45454}
+.qh-state[data-state=expired] {--status-dot:#dd9219}
+.qh-summary {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px;margin:6px 0;background:var(--theme-accent-soft);
+  border-radius:8px;font-size:13px
+}
+.qh-summary strong {white-space:nowrap;color:var(--theme-accent);font-size:16px}
+.quote-history .quote button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:5px;font-weight:700;min-height:44px
+}
+.quote-history .quote button svg {width:16px;height:16px;flex:none}
+.quote-history .quote button:not(:disabled):hover {border-color:var(--theme-accent)}
+.quote-history .qh-actions button:first-child:not(:last-child) {color:var(--theme-accent)}
+@media(max-width:560px){
+  .quote-history .qh-details {grid-template-columns:minmax(0,1fr);gap:2px}
+  .qh-details dt:not(:first-child) {margin-top:7px}
+  .quote-history .qh-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quote-history .qh-actions button:last-child:nth-child(odd) {grid-column:1/-1}
+}

@@ -30,8 +30,8 @@ Saludos cordiales,`;
     setBusy(action);
     try {
       if (action === "send") {
-        await api.post("/quotes/email", payload);
-        onClose(fields.email);
+        const {data} = await api.post("/quotes/email", payload);
+        onClose(fields.email,data.saved);
       } else {
         const {data} = await api.post("/quotes/pdf", payload, {responseType:"blob"});
         onPreview(URL.createObjectURL(data));

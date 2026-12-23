@@ -1,3 +1,4 @@
+import QuoteHistory from "./QuoteHistory";
 import QuoteEmail from "./QuoteEmail";
 import { auditPlans } from "../../services/auditPlans";
 import ProposalEditor, { proposalTemplate } from "./ProposalEditor";
@@ -17,10 +18,29 @@ const blank = () => ({ name: "", unit: "fixed", qty: 1, rate: "" });
 const reference = () => "COT-" + Date.now().toString(36).toUpperCase();
 
 export default function QuotesPage() {
+  const [historyOpen,setHistoryOpen] = useState(false);
+  const form = useRef(null);
+  function copyQuote(q,edit) {
+    form.current.elements.namedItem("client").value = q.client;
+    form.current.elements.namedItem("days").value = q.days;
+    form.current.elements.namedItem("phone").value = q.phone || "";
+    setRecipient(q.email || "");
+    setCurrency(q.currency);
+    setItems(q.items);
+    setNotes(q.notes);
+    setPricing({rates:q.percentages ?? initialPricing.rates, payments:q.payments ?? [],
+      plan:q.plan ?? initialPricing.plan, costs:q.costs ?? initialPricing.costs});
+    setDetailed(Boolean(q.proposal));
+    setProposal(q.proposal || proposalTemplate);
+    setRef(edit ? q.ref : reference());
+    setMessage(edit ? "Editando una nueva versión de " + q.ref : "Copia creada. Revisa los valores antes de guardar.");
+    setHistoryOpen(false);
+  }
   const [detailed,setDetailed] = useState(false);
   const [proposal,setProposal] = useState(proposalTemplate);
   const [outgoing,setOutgoing] = useState(null);
   const [recipient,setRecipient] = useState("");
+  const [historyRef,setHistoryRef] = useState("");
   const [preview,setPreview] = useState("");
   const viewer = useRef(null);
   useEffect(() => {
@@ -159,19 +179,23 @@ export default function QuotesPage() {
     setBusy(true);
     setMessage("");
     try {
-      const payload = {...fields, percentages, payments, days: Number(fields.days), ref, currency,
+      const payload = {...fields, plan:pricing.plan, costs:pricing.costs, percentages, payments, days: Number(fields.days), ref, currency,
         items: items.map(i => ({name:i.name, unit:i.unit, qty: Number(i.qty), rate: Number(i.rate)}))};
       if (detailed) payload.proposal = proposal;
-      if (send) {
+      if (action === "save") {
+        await api.post("/quotes/save",payload);
+        setMessage("Versión guardada en el historial.");
+      } else if (send) {
         setOutgoing(payload);
       } else {
-        const {data} = await api.post("/quotes/pdf", payload, {responseType: "blob"});
+        const {data,headers} = await api.post("/quotes/pdf", {...payload,archive:action==="pdf"}, {responseType: "blob"});
         const url = URL.createObjectURL(data);
         if (action === "preview") return setPreview(url);
         const link = document.createElement("a");
         link.href = url;
         link.download = ref + ".pdf";
         link.click();
+        if (headers["x-quote-saved"] === "false") setMessage("PDF generado, pero no se guardó en el historial.");
         setTimeout(() => URL.revokeObjectURL(url), 30000);
       }
     } catch (error) {
@@ -184,28 +208,32 @@ export default function QuotesPage() {
   }
 
   return <>
-    {outgoing && <QuoteEmail quote={outgoing} sender={correo.sender} signature={correo.signature} total={formatMoney(total,currency)}
-      onPreview={setPreview} onClose={address=>{
+    {historyOpen && <QuoteHistory mail={mail} onPreview={(url,code)=>{setHistoryRef(code);setPreview(url)}}
+      onSend={row=>{setHistoryOpen(false);setOutgoing({...row.snapshot,historyId:row.id,historyTotal:row.total})}}
+      onCopy={copyQuote} onClose={()=>setHistoryOpen(false)}/> }
+    {outgoing && <QuoteEmail quote={outgoing} sender={correo.sender} signature={correo.signature} total={formatMoney(Number(outgoing.historyTotal ?? total),outgoing.currency)}
+      onPreview={url=>{setHistoryRef(outgoing.ref);setPreview(url)}} onClose={(address,saved)=>{
         setOutgoing(null);
         if (address) {
-          setRecipient(address);
-          setMessage("Correo enviado a " + address);
+          if (!outgoing.historyId) setRecipient(address);
+          setMessage("Correo enviado a " + address + (saved === false ? ". No se guardó en el historial." : ""));
         }
       }}/>}
-    <dialog className="quote-preview" ref={viewer} onClose={()=>setPreview("")} aria-label="Vista previa del PDF">
+    <dialog className="quote-preview" ref={viewer} onClose={()=>{setPreview("");setHistoryRef("")}} aria-label="Vista previa del PDF">
       <div className="quote-head">
-        <a href={preview} download={ref+".pdf"}>Descargar PDF</a>
+        <a href={preview} download={(historyRef || ref)+".pdf"}>Descargar PDF</a>
         <a href={preview} target="_blank" rel="noreferrer">Abrir aparte ↗</a>
         <button type="button" onClick={()=>viewer.current.close()}>Cerrar</button>
       </div>
       {preview && <iframe title="Documento comercial" src={preview}/>}
     </dialog>
     <QuoteCatalog uf={uf} dialog={dialog} rows={catalog || []} currency={currency} onSaved={updateCatalog}/>
-    <form className="quote" onSubmit={submit} onChange={() => setMessage("")}
+    <form ref={form} className="quote" onSubmit={submit} onChange={() => setMessage("")}
     onReset={() => { setRecipient(""); setDetailed(false); setProposal(proposalTemplate); setPricing(initialPricing); setNotes(""); setItems([blank()]); setCurrency("UF"); setRef(reference()); setMessage(""); }}>
     <div className="quote-head">
       <h1>{detailed ? "Propuesta comercial" : "Cotización"}</h1>
       <div className="flex flex-wrap gap-2">
+      <button type="button" disabled={busy} onClick={()=>setHistoryOpen(true)}>Historial</button>
       <button type="button" disabled={!catalog || busy} onClick={() => dialog.current.showModal()}>Gestionar tarifas</button>
       <button type="reset" disabled={busy} onClick={e => {
         if (!window.confirm("¿Limpiar el formulario y generar una nueva referencia?")) e.preventDefault();
@@ -248,6 +276,7 @@ export default function QuotesPage() {
       <div className="quote-fields">
         <label>Cliente o empresa<input name="client" required maxLength={60} placeholder="Nombre o razón social" /></label>
         <label>Correo del cliente<input name="email" type="email" value={recipient} onChange={e=>setRecipient(e.target.value)} maxLength={100} placeholder="Para enviar por correo" /></label>
+        <label>Teléfono del cliente (opcional)<input type="tel" name="phone" autoComplete="tel" maxLength={30} placeholder="+56 9 1234 5678" /></label>
         <label>Vigencia en días<input name="days" type="number" defaultValue={15} min={1} max={365} required /></label>
         <label>Moneda<select value={currency} onChange={e => {
           const target = e.target.value;
@@ -304,6 +333,7 @@ export default function QuotesPage() {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
         Descargar PDF
       </button>
+      <button type="submit" value="save" disabled={busy || pending || !valid}>Guardar versión</button>
       <button type="submit" value="preview" disabled={busy || pending || !valid}>Vista previa</button>
       <button type="submit" value="email" disabled={!mail || busy || pending || !valid}><NavIcon name="mail" size={17}/>Enviar por correo</button>
       {correo.sender ? <>
