@@ -1,3 +1,4 @@
+import ProjectFinance from "./ProjectFinance";
 import ProjectWorkflow from "./ProjectWorkflow";
 import {useState,useEffect,useRef} from "react";
 import {Link,useLocation} from "react-router-dom";
@@ -48,13 +49,8 @@ function Details({project:p,onClose,onChange}){
       <Link to="/admin/quotes" state={{quoteRef:p.ref}}><FiFileText/>Ver cotización</Link>
       {p.email && <Link to="/admin/crm" state={{alertEmail:p.email}}>Ficha del cliente <FiChevronRight/></Link>}
     </nav>
-    <div className="cp-totals">
-      <div>Inversión<strong>{money(p.total)}</strong></div>
-      <div>Recibido<strong>{money(p.paid)}</strong></div>
-      <div>Saldo pendiente<strong>{money(p.balance)}</strong></div>
-    </div>
-    {p.plan?.length>0 && <p>Plan acordado · {p.plan.map(m=>m.name+" "+m.percent+" %").join(" · ")}</p>}
     {error && <p role="alert">{error}</p>}
+    <ProjectFinance project={p} busy={busy} setBusy={setBusy} onChange={onChange}/>
     <ProjectWorkflow onDelivery={update=>onChange({...p,...update})} project={p} busy={busy} setBusy={setBusy} onSaved={updated=>{
       setStage(updated.stage);
       setProgress(updated.progress);
@@ -87,7 +83,7 @@ function Details({project:p,onClose,onChange}){
         <h3>Actividad</h3>
         {p.events.map((ev,i)=><div key={i} className="cp-event">
           <small>{new Date(ev.at).toLocaleString("es-CL",{hourCycle:"h23",timeZone:"America/Santiago"})}</small>
-          <strong>{ev.action==="report"?ev.kind+" enviado · "+ev.progress+" %":ev.action==="workflow"?ev.name+" · "+ev.completed+"/"+ev.count+" tareas · "+ev.progress+" %":ev.action==="created"?"Proyecto creado":ev.action==="payment"?"Pago recibido · "+money(ev.amount):stages[ev.stage]+" · "+ev.progress+" %"}</strong>
+          <strong>{ev.action==="cost"?(ev.kind==="time"?"Trabajo":"Gasto · "+ev.category)+" · "+formatMoney(ev.amount):ev.action==="voidCost"?"Costo anulado":ev.action==="report"?ev.kind+" enviado · "+ev.progress+" %":ev.action==="workflow"?ev.name+" · "+ev.completed+"/"+ev.count+" tareas · "+ev.progress+" %":ev.action==="created"?"Proyecto creado":ev.action==="payment"?"Pago recibido · "+money(ev.amount):stages[ev.stage]+" · "+ev.progress+" %"}</strong>
           {ev.action==="report" && <><small>Para · {ev.email}</small><span>{ev.subject}</span><small>{ev.filename} · Versión {ev.revision}</small></>}
           {ev.action==="update" && <small>Inicio {date(ev.starts)} · Entrega {date(ev.deadline)}</small>}
           {ev.note && <p>{ev.note}</p>}
