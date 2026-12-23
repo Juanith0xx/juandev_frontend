@@ -1,6 +1,40 @@
+import { FiActivity, FiBox, FiCloud, FiCpu, FiDatabase, FiFileText, FiGitMerge, FiGlobe, FiGrid, FiKey, FiMonitor, FiSearch, FiServer, FiShield, FiShoppingCart, FiSmartphone, FiTool } from 'react-icons/fi';
+import { SiDbeaver, SiDocker, SiFigma, SiGithub, SiGoogleanalytics, SiHtml5, SiInsomnia, SiJavascript, SiJsonwebtokens, SiMeta, SiMysql, SiNextdotjs, SiOdoo, SiPostgresql, SiPostman, SiPrestashop, SiRailway, SiSupabase, SiTailwindcss, SiVercel } from 'react-icons/si';
 import { useEffect, useState } from 'react';
 import { getPublicTechnologies } from '../../services/technologiesService';
 import '../../styles/engineering-ecosystem.css';
+
+const techIcons = new Map([
+  ['nextjs', SiNextdotjs],
+  ['javascript', SiJavascript],
+  ['tailwindcss', SiTailwindcss],
+  ['animejs', FiActivity],
+  ['html', SiHtml5],
+  ['apirest', FiGitMerge],
+  ['jwt', SiJsonwebtokens],
+  ['cors', FiShield],
+  ['oauth20', FiKey],
+  ['postgresql', SiPostgresql],
+  ['supabase', SiSupabase],
+  ['sql', FiDatabase],
+  ['mysql', SiMysql],
+  ['railway', SiRailway],
+  ['vercel', SiVercel],
+  ['docker', SiDocker],
+  ['github', SiGithub],
+  ['postman', SiPostman],
+  ['insomnia', SiInsomnia],
+  ['dbeaver', SiDbeaver],
+  ['figma', SiFigma],
+  ['googleanalytics4', SiGoogleanalytics],
+  ['metapixel', SiMeta],
+  ['seotecnico', FiSearch],
+  ['odoo', SiOdoo],
+  ['odoowebsite', FiGlobe],
+  ['prestashop', SiPrestashop],
+  ['relbase', FiFileText],
+  ['ecommerce', FiShoppingCart],
+]);
 
 const CORE = [
   { name: 'MongoDB', code: 'M', role: 'Base de datos', aliases: ['mongodb', 'mongo'] },
@@ -9,14 +43,14 @@ const CORE = [
   { name: 'Node.js', code: 'N', role: 'Runtime JavaScript', aliases: ['node', 'nodejs'] },
 ];
 const GROUPS = [
-  { id: 'frontend', title: 'Frontend Engineering', code: 'UI', detail: 'Interfaces y aplicaciones web' },
-  { id: 'backend', title: 'Backend Engineering', code: 'API', detail: 'Servicios, lógica e integraciones' },
-  { id: 'database', title: 'Database Engineering', code: 'DB', detail: 'Persistencia y gestión de datos' },
-  { id: 'infra', title: 'Infrastructure & DevOps', code: 'OPS', detail: 'Infraestructura y despliegue' },
-  { id: 'mobile', title: 'Mobile Development', code: 'APP', detail: 'Aplicaciones móviles' },
-  { id: 'ai', title: 'Artificial Intelligence', code: 'AI', detail: 'Modelos e integraciones de IA' },
-  { id: 'tools', title: 'Development Tools', code: 'DEV', detail: 'Herramientas de desarrollo' },
-  { id: 'other', title: 'Otras tecnologías', code: '+', detail: 'Tecnologías complementarias' },
+  { id: 'frontend', title: 'Frontend Engineering', Icon: FiMonitor, detail: 'Interfaces y aplicaciones web' },
+  { id: 'backend', title: 'Backend Engineering', Icon: FiServer, detail: 'Servicios, lógica e integraciones' },
+  { id: 'database', title: 'Database Engineering', Icon: FiDatabase, detail: 'Persistencia y gestión de datos' },
+  { id: 'infra', title: 'Infrastructure & DevOps', Icon: FiCloud, detail: 'Infraestructura y despliegue' },
+  { id: 'mobile', title: 'Mobile Development', Icon: FiSmartphone, detail: 'Aplicaciones móviles' },
+  { id: 'ai', title: 'Artificial Intelligence', Icon: FiCpu, detail: 'Modelos e integraciones de IA' },
+  { id: 'tools', title: 'Development Tools', Icon: FiTool, detail: 'Herramientas de desarrollo' },
+  { id: 'other', title: 'Otras tecnologías', Icon: FiGrid, detail: 'Tecnologías complementarias' },
 ];
 const initialState = { status: 'loading', items: [] };
 
@@ -55,8 +89,9 @@ function publicImage(value) {
 
 function TechMark({ name, source, fallback }) {
   const [failedSource, setFailedSource] = useState('');
+  const Icon = techIcons.get(keyName(name)) || FiBox;
   const image = publicImage(source);
-  return <span className="jd-eco-tech-mark" aria-hidden="true">{image && failedSource !== image ? <img src={image} alt="" width="28" height="28" loading="lazy" decoding="async" onError={() => setFailedSource(image)}/> : <span>{fallback || name.slice(0, 2).toUpperCase()}</span>}</span>;
+  return <span className="jd-eco-tech-mark" aria-hidden="true">{image && failedSource !== image ? <img src={image} alt="" width="28" height="28" loading="lazy" decoding="async" onError={() => setFailedSource(image)}/> : fallback ? <span>{fallback}</span> : <Icon size={19}/>}</span>;
 }
 
 function CoreStack({ items }) {
@@ -79,7 +114,7 @@ function CoreStack({ items }) {
 function TechnologyGroup({ group, items }) {
   return (
     <article className="jd-eco-group">
-      <div className="jd-eco-group-head"><span className="jd-eco-group-code" aria-hidden="true">{group.code}</span><span className="jd-eco-label">{String(items.length).padStart(2, '0')}</span></div>
+      <div className="jd-eco-group-head"><span className="jd-eco-group-code" aria-hidden="true"><group.Icon size={22}/></span><span className="jd-eco-label">{String(items.length).padStart(2, '0')}</span></div>
       <h3>{group.title}</h3><p>{group.detail}</p>
       <ul className="jd-eco-tech-list">{items.map(item => <li key={item.id || item.name}><TechMark name={item.name} source={item.icon_url}/><span>{item.name}</span></li>)}</ul>
     </article>
