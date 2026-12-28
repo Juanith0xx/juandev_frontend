@@ -19,7 +19,7 @@ import ProjectDetailPage from "../pages/public/ProjectDetailPage";
 import NotFoundPage from "../pages/public/NotFoundPage";
 
 import LoginPage from "../pages/admin/LoginPage";
-import DashboardPage from "../pages/admin/DashboardPage";
+import DashboardPage from "../pages/admin/BusinessDashboard";
 import ProjectsAdminPage from "../pages/admin/ProjectsAdminPage";
 import BookingsAdminPage from "../pages/admin/BookingsAdminPage";
 import TestimonialsAdminPage from "../pages/admin/TestimonialsAdminPage";

@@ -1,3 +1,4 @@
+import {FiArrowUpRight, FiCalendar, FiFolder, FiInbox, FiMail, FiMessageSquare, FiRefreshCw} from "react-icons/fi";
 import {
   useCallback,
   useEffect,
@@ -61,6 +62,7 @@ const LEAD_LABELS = {
 ============================================ */
 
 function DashboardPage() {
+  const [updated, setUpdated] = useState("");
   const [data, setData] =
     useState(EMPTY_DATA);
 
@@ -78,6 +80,7 @@ function DashboardPage() {
 
         const response =
           await getAdminDashboard();
+        setUpdated(formatNow());
 
         setData({
           ...EMPTY_DATA,
@@ -393,169 +396,17 @@ function DashboardPage() {
       data.testimonials,
     ]);
 
-  const attentionItems =
-    useMemo(
-      () => [
-        {
-          label:
-            "Reservas pendientes",
-          value:
-            metrics.pendingBookings,
-          description:
-            "Solicitudes esperando confirmación.",
-          to: "/admin/bookings",
-        },
-        {
-          label: "Leads nuevos",
-          value:
-            metrics.newLeads,
-          description:
-            "Contactos todavía sin gestionar.",
-          to: "/admin/leads",
-        },
-        {
-          label:
-            "Testimonios pendientes",
-          value:
-            metrics.pendingTestimonials,
-          description:
-            "Reseñas esperando moderación.",
-          to: "/admin/testimonials",
-        },
-      ],
-      [metrics]
-    );
-
   return (
-    <div className="min-h-full text-[var(--theme-text-primary)]">
-      {/* ========================================
-          HEADER
-      ======================================== */}
-
-      <div
-        className="
-          flex
-          flex-col
-          gap-6
-          border-b
-          border-[var(--theme-border)]
-          pb-8
-          xl:flex-row
-          xl:items-end
-          xl:justify-between
-        "
-      >
+    <div className="portfolio-overview">
+      <header>
+        <h1>Portafolio y reservas</h1>
         <div>
-          <p
-            className="
-              theme-eyebrow
-              text-xs
-              font-semibold
-              uppercase
-              tracking-[0.2em]
-            "
-          >
-            Administración
-          </p>
-
-          <h1
-            className="
-              theme-title
-              mt-3
-              text-3xl
-              font-semibold
-              tracking-[-0.04em]
-            "
-          >
-            Dashboard
-          </h1>
-
-          <p
-            className="
-              mt-3
-              max-w-2xl
-              text-sm
-              leading-6
-              text-[var(--theme-text-secondary)]
-            "
-          >
-            Resumen operativo del
-            portafolio, reservas,
-            oportunidades comerciales
-            y contenido público.
-          </p>
-        </div>
-
-        <div
-          className="
-            flex
-            flex-wrap
-            items-center
-            gap-3
-          "
-        >
-          <div
-            className="
-              rounded-xl
-              border
-              border-[var(--theme-border)]
-              bg-[var(--theme-bg-card)]
-              px-4
-              py-3
-            "
-          >
-            <p
-              className="
-                text-[10px]
-                uppercase
-                tracking-[0.14em]
-                text-[var(--theme-text-subtle)]
-              "
-            >
-              Última carga
-            </p>
-
-            <p
-              className="
-                mt-1
-                text-xs
-                text-[var(--theme-text-secondary)]
-              "
-            >
-              {loading
-                ? "Actualizando..."
-                : formatNow()}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={
-              loadDashboard
-            }
-            disabled={loading}
-            className="
-              rounded-xl
-              border
-              border-[var(--theme-border)]
-              px-5
-              py-3
-              text-sm
-              font-medium
-              text-[var(--theme-text-primary)]
-              transition
-              hover:border-[var(--theme-border-strong)]
-              hover:bg-[var(--theme-accent-soft)]
-              hover:text-[var(--theme-text-primary)]
-              disabled:opacity-40
-            "
-          >
-            {loading
-              ? "Actualizando..."
-              : "Actualizar"}
+          <small aria-live="polite">{loading ? "Actualizando…" : updated && "Actualizado el " + updated}</small>
+          <button type="button" onClick={loadDashboard} disabled={loading}>
+            <FiRefreshCw/> Actualizar
           </button>
         </div>
-      </div>
+      </header>
 
       {/* ========================================
           PARTIAL SOURCE WARNING
@@ -630,14 +481,14 @@ function DashboardPage() {
 
       <div
         className="
-          mt-8
+          mt-5
           grid
           gap-3
           sm:grid-cols-2
-          xl:grid-cols-4
+          lg:grid-cols-4
         "
       >
-        <MainMetric
+        <MainMetric icon={FiFolder}
           label="Proyectos publicados"
           value={
             loading
@@ -652,7 +503,7 @@ function DashboardPage() {
           to="/admin/projects"
         />
 
-        <MainMetric
+        <MainMetric icon={FiCalendar}
           label="Reservas pendientes"
           value={
             loading
@@ -667,8 +518,8 @@ function DashboardPage() {
           }
         />
 
-        <MainMetric
-          label="Leads nuevos"
+        <MainMetric icon={FiMail}
+          label="Consultas nuevas"
           value={
             loading
               ? "—"
@@ -681,7 +532,7 @@ function DashboardPage() {
           }
         />
 
-        <MainMetric
+        <MainMetric icon={FiMessageSquare}
           label="Testimonios pendientes"
           value={
             loading
@@ -697,36 +548,6 @@ function DashboardPage() {
         />
       </div>
 
-      {/* ========================================
-          ATTENTION
-      ======================================== */}
-
-      <section className="mt-10">
-        <SectionHeader
-          eyebrow="Prioridad"
-          title="Requiere atención"
-          description="Elementos que conviene revisar antes que el resto."
-        />
-
-        <div
-          className="
-            mt-5
-            grid
-            gap-3
-            lg:grid-cols-3
-          "
-        >
-          {attentionItems.map(
-            (item) => (
-              <AttentionCard
-                key={item.label}
-                {...item}
-                loading={loading}
-              />
-            )
-          )}
-        </div>
-      </section>
 
       {/* ========================================
           RESERVATIONS + LEADS
@@ -734,7 +555,7 @@ function DashboardPage() {
 
       <section
         className="
-          mt-10
+          mt-5
           grid
           gap-5
           xl:grid-cols-2
@@ -785,9 +606,9 @@ function DashboardPage() {
         <Panel>
           <PanelHeader
             eyebrow="CRM"
-            title="Leads recientes"
+            title="Consultas recientes"
             to="/admin/leads"
-            action="Ver leads"
+            action="Ver consultas"
           />
 
           {loading ? (
@@ -795,7 +616,7 @@ function DashboardPage() {
           ) : recentLeads.length ===
             0 ? (
             <SmallEmpty
-              title="Sin leads"
+              title="Sin consultas"
               description="Todavía no se han recibido consultas desde el portafolio."
             />
           ) : (
@@ -992,189 +813,17 @@ function DashboardPage() {
    MAIN METRIC
 ============================================ */
 
-function MainMetric({
-  label,
-  value,
-  secondary,
-  to,
-  attention = false,
-}) {
+function MainMetric({icon: Icon, label, value, secondary, to, attention = false}) {
   return (
-    <Link
-      to={to}
-      className="
-        group
-        rounded-2xl
-        border
-        border-[var(--theme-border)]
-        bg-[var(--theme-bg-card)]
-        p-5
-        transition
-        hover:border-[var(--theme-border-strong)]
-        hover:bg-[var(--theme-accent-soft)]
-      "
-    >
-      <div
-        className="
-          flex
-          items-start
-          justify-between
-          gap-4
-        "
-      >
-        <p
-          className="
-            text-xs
-            text-[var(--theme-text-muted)]
-          "
-        >
-          {label}
-        </p>
-
-        {attention && (
-          <span
-            className="
-              mt-1
-              h-2
-              w-2
-              rounded-full
-              bg-[var(--theme-warning)]
-            "
-          />
-        )}
-      </div>
-
-      <div
-        className="
-          mt-5
-          flex
-          items-end
-          justify-between
-          gap-4
-        "
-      >
-        <p
-          className="
-            text-3xl
-            font-semibold
-            tracking-[-0.05em]
-            text-[var(--theme-text-primary)]
-          "
-        >
-          {value}
-        </p>
-
-        <span
-          className="
-            text-xs
-            text-[var(--theme-text-subtle)]
-            transition
-            group-hover:text-[var(--theme-text-secondary)]
-          "
-        >
-          →
-        </span>
-      </div>
-
-      <p
-        className="
-          mt-2
-          text-[11px]
-          text-[var(--theme-text-subtle)]
-        "
-      >
-        {secondary}
-      </p>
+    <Link to={to} className="portfolio-stat" data-attention={attention}>
+      <span><Icon size={18}/></span>
+      <FiArrowUpRight aria-hidden="true" size={16}/>
+      <strong>{value}</strong>
+      <div>{label}</div>
+      <small>{value === 0 && to !== "/admin/projects" ? "Al día" : value === "—" ? "" : secondary}</small>
     </Link>
   );
 }
-
-/* ============================================
-   ATTENTION
-============================================ */
-
-function AttentionCard({
-  label,
-  value,
-  description,
-  to,
-  loading,
-}) {
-  const resolvedValue =
-    loading ? "—" : value;
-
-  const hasAttention =
-    !loading &&
-    Number(value) > 0;
-
-  return (
-    <Link
-      to={to}
-      className="
-        flex
-        items-center
-        gap-4
-        rounded-2xl
-        border
-        border-[var(--theme-border)]
-        bg-[var(--theme-bg-card)]
-        p-5
-        transition
-        hover:border-[var(--theme-border-strong)]
-      "
-    >
-      <div
-        className={`
-          flex
-          h-11
-          w-11
-          shrink-0
-          items-center
-          justify-center
-          rounded-xl
-          border
-          text-sm
-          font-semibold
-
-          ${
-            hasAttention
-              ? "border-[var(--theme-warning)] bg-[var(--theme-warning-soft)] text-[var(--theme-warning)]"
-              : "border-[var(--theme-border)] bg-[var(--theme-bg-secondary)] text-[var(--theme-text-secondary)]"
-          }
-        `}
-      >
-        {resolvedValue}
-      </div>
-
-      <div className="min-w-0">
-        <p
-          className="
-            text-sm
-            font-medium
-            text-[var(--theme-text-primary)]
-          "
-        >
-          {label}
-        </p>
-
-        <p
-          className="
-            mt-1
-            text-xs
-            leading-5
-            text-[var(--theme-text-subtle)]
-          "
-        >
-          {description}
-        </p>
-      </div>
-    </Link>
-  );
-}
-
-/* ============================================
-   PANELS
-============================================ */
 
 function Panel({
   children,
@@ -1255,53 +904,6 @@ function PanelHeader({
   );
 }
 
-function SectionHeader({
-  eyebrow,
-  title,
-  description,
-}) {
-  return (
-    <div>
-      <p
-        className="
-          text-[10px]
-          font-semibold
-          uppercase
-          tracking-[0.16em]
-          text-[var(--theme-text-subtle)]
-        "
-      >
-        {eyebrow}
-      </p>
-
-      <h2
-        className="
-          mt-2
-          text-lg
-          font-semibold
-          tracking-[-0.025em]
-          text-[var(--theme-text-primary)]
-        "
-      >
-        {title}
-      </h2>
-
-      <p
-        className="
-          mt-2
-          text-xs
-          text-[var(--theme-text-muted)]
-        "
-      >
-        {description}
-      </p>
-    </div>
-  );
-}
-
-/* ============================================
-   BOOKINGS
-============================================ */
 
 function BookingRow({
   booking,
@@ -2047,43 +1649,14 @@ function Initials({
   );
 }
 
-function SmallEmpty({
-  title,
-  description,
-}) {
+function SmallEmpty({title, description}) {
   return (
-    <div
-      className="
-        mt-5
-        rounded-xl
-        border
-        border-dashed
-        border-[var(--theme-border)]
-        px-5
-        py-10
-        text-center
-      "
-    >
-      <p
-        className="
-          text-sm
-          font-medium
-          text-[var(--theme-text-secondary)]
-        "
-      >
-        {title}
-      </p>
-
-      <p
-        className="
-          mt-2
-          text-xs
-          leading-5
-          text-[var(--theme-text-subtle)]
-        "
-      >
-        {description}
-      </p>
+    <div className="mt-5 flex items-center gap-4 rounded-xl bg-[var(--theme-bg-input)] p-4">
+      <FiInbox size={22} className="shrink-0 text-[var(--theme-text-secondary)]" />
+      <div>
+        <strong className="text-sm">{title}</strong>
+        <p className="mt-1 text-xs text-[var(--theme-text-secondary)]">{description}</p>
+      </div>
     </div>
   );
 }
@@ -2165,6 +1738,7 @@ function formatBookingDate(
       day: "2-digit",
       month: "short",
       hour: "2-digit",
+      hourCycle: "h23",
       minute: "2-digit",
     }
   ).format(date);
@@ -2203,6 +1777,7 @@ function formatDateTime(
       day: "2-digit",
       month: "short",
       hour: "2-digit",
+      hourCycle: "h23",
       minute: "2-digit",
     }
   ).format(
@@ -2217,6 +1792,7 @@ function formatNow() {
       day: "2-digit",
       month: "short",
       hour: "2-digit",
+      hourCycle: "h23",
       minute: "2-digit",
     }
   ).format(new Date());
