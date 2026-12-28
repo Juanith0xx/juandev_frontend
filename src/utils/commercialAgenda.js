@@ -1,5 +1,5 @@
-export function commercialAgenda({today, active, crm, quotes}) {
-  const events = [];
+export function commercialAgenda({today, active, crm, quotes, activities=[]}) {
+  const events = activities.filter(a=>!a.done).map(a=>({date:a.date,time:a.time,key:"activity-"+a.id,activity:a}));
   for (const c of crm ?? []) {
     if (!c.followup) continue;
     events.push({

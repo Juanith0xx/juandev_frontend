@@ -1,3 +1,4 @@
+import {readActivities,reminders} from "../utils/activities";
 import {useEffect,useRef,useState} from "react";
 import {useLocation,useNavigate} from "react-router-dom";
 import {FaWhatsapp} from "react-icons/fa";
@@ -13,7 +14,7 @@ const channels={
   Reunión:["Reunión",FiCalendar],
   Otro:["Otro seguimiento",FiClock]
 };
-const icons={delivery:FiCalendar,quote:FiFileText,meeting:FiCalendar,followup:FiClock};
+const icons={activity:FiBell,delivery:FiCalendar,quote:FiFileText,meeting:FiCalendar,followup:FiClock};
 export default function Notifications({account}){
   const storage="crm-read:"+account;
   const [read,setRead]=useState(()=>{
@@ -41,7 +42,9 @@ export default function Notifications({account}){
       try{
         const {data}=await api.get("/crm/notifications",{timeout:10000});
         if(!Array.isArray(data))throw new Error("Formato inválido");
-        if(active){setItems(data);setError(false)}
+        let local=[];
+        try {local=reminders(readActivities(account))} catch { /* Browser storage unavailable */ }
+        if(active){setItems([...local,...data]);setError(false)}
       }catch(err){
         if(!active)return;
         const code=err.response?.status;
@@ -60,7 +63,7 @@ export default function Notifications({account}){
     window.addEventListener("focus",load);
     window.addEventListener("crm-updated",load);
     return ()=>{active=false;clearTimeout(retry);clearInterval(timer);window.removeEventListener("crm-updated",load);window.removeEventListener("focus",load)};
-  },[location.key,attempt]);
+  },[location.key,attempt,account]);
   useEffect(()=>{
     if(!open)return;
     function outside(e){if(!root.current?.contains(e.target))setOpen(false)}
@@ -82,7 +85,8 @@ export default function Notifications({account}){
   function visit(item){
     mark(item.id);
     setOpen(false);
-    if(item.kind==="delivery")navigate("/admin/commercial-projects",{state:{ref:item.ref}});
+    if(item.kind==="activity")navigate("/admin",{state:{activityId:item.activityId}});
+    else if(item.kind==="delivery")navigate("/admin/commercial-projects",{state:{ref:item.ref}});
     else if(item.kind==="quote")navigate("/admin/quotes",{state:{quoteRef:item.ref}});
     else navigate("/admin/crm",{state:{alertEmail:item.email}});
   }
@@ -109,7 +113,7 @@ export default function Notifications({account}){
           <ul>{items.map(item=>{
             const followup=item.kind==="followup";
             const [action,Icon]=followup ? (channels[item.channel] || ["Contactar",FiClock]) : ["",icons[item.kind]];
-            const title=item.kind==="delivery"?(item.overdue?"Entrega atrasada":"Entrega próxima"):item.kind==="quote"?"Cotización vencida":item.kind==="meeting"?"Reunión confirmada":action+(item.overdue?" · Atrasado":" · Hoy");
+            const title=item.kind==="activity"?item.channel:item.kind==="delivery"?(item.overdue?"Entrega atrasada":"Entrega próxima"):item.kind==="quote"?"Cotización vencida":item.kind==="meeting"?"Reunión confirmada":action+(item.overdue?" · Atrasado":" · Hoy");
             return <li key={item.id}><button onClick={()=>visit(item)}>
               <Icon size={18}/><span><strong>{title}</strong><span>{item.name}</span>
                 {stages[item.stage] && <small className="jd-inbox-stage">Etapa comercial · {stages[item.stage]}</small>}

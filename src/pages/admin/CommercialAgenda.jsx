@@ -1,4 +1,8 @@
-import {useState} from "react";
+import {useLocation} from "react-router-dom";
+import {useAuth} from "../../context/AuthContext";
+import {activityKey,readActivities} from "../../utils/activities";
+import ActivityEditor,{ActivityEntry} from "./ActivityEditor";
+import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 import {FiArrowUpRight, FiCalendar, FiChevronLeft, FiChevronRight, FiList} from "react-icons/fi";
 import {agendaMonth, commercialAgenda} from "../../utils/commercialAgenda";
@@ -6,7 +10,27 @@ import {agendaMonth, commercialAgenda} from "../../utils/commercialAgenda";
 const labels = {today:"Hoy", late:"Atrasados", week:"Próximos 7 días", later:"Más adelante"};
 
 export default function CommercialAgenda(props) {
-  const groups = commercialAgenda(props);
+  const {user}=useAuth();
+  const account=user?.id || user?.email;
+  const location=useLocation();
+  const [rows,setRows]=useState(()=>{try{return readActivities(account)}catch{return null}});
+  const [editing,edit]=useState(null);
+  const [error,setError]=useState("");
+  useEffect(()=>{
+    function sync(){
+      try {setRows(readActivities(account))} catch {setRows(null)}
+    }
+    window.addEventListener("storage",sync);
+    return ()=>window.removeEventListener("storage",sync);
+  },[account]);
+  useEffect(()=>{
+    if(!location.state?.activityId)return;
+    try {
+      const row=readActivities(account).find(a=>a.id===location.state.activityId);
+      if(row){edit(row);requestAnimationFrame(()=>document.querySelector(".activity-form")?.scrollIntoView({block:"center"}))}
+    } catch {setRows(null)}
+  },[location.key,location.state,account]);
+  const groups = commercialAgenda({...props,activities:rows || []});
   const [selected,setSelected] = useState(() =>
     Object.keys(labels).find(key=>groups[key].length) || "today");
   const [expanded,setExpanded] = useState(false);
@@ -18,6 +42,24 @@ export default function CommercialAgenda(props) {
     setDay(date);
     setExpanded(false);
   }
+  function save(row) {
+    try {
+      const latest=readActivities(account);
+      if(row.id && latest.find(a=>a.id===row.id)?.version!==row.version){
+        setError("La actividad cambió en otra pestaña. Cierra y vuelve a abrirla.");return;
+      }
+      const item={...row,id:row.id||crypto.randomUUID(),version:crypto.randomUUID()};
+      const next=[item,...latest.filter(a=>a.id!==item.id)];
+      localStorage.setItem(activityKey(account),JSON.stringify(next));
+      setRows(next);
+      selectDay(item.date);
+      const updated=commercialAgenda({...props,activities:next});
+      setSelected(Object.keys(updated).find(key=>
+        updated[key].some(e=>e.activity?.id===item.id)) || "today");
+      edit(null);setError("");
+      window.dispatchEvent(new Event("crm-updated"));
+    } catch {setError("No se pudo guardar. Revisa el almacenamiento del navegador.")}
+  }
   const partial = !props.crm || !props.quotes;
   return <section className="priorities agenda">
     <header>
@@ -27,7 +69,11 @@ export default function CommercialAgenda(props) {
     <div className="agenda-switch" role="group" aria-label="Vista de agenda">
       <button aria-pressed={!calendar} onClick={()=>{setCalendar(false);setExpanded(false)}}><FiList/>Lista</button>
       <button aria-pressed={calendar} onClick={()=>{setCalendar(true);setExpanded(false)}}><FiCalendar/>Calendario</button>
+      {account && rows && <button onClick={()=>edit({date:calendar?day:props.today})}>+ Nueva actividad</button>}
     </div>
+    {(!rows||!account)&&<small role="alert">Almacenamiento de actividades no disponible.</small>}
+    {editing && <ActivityEditor key={editing.id||"new"} row={editing} crm={props.crm} active={props.active} save={save} cancel={()=>{edit(null);setError("")}}/>}
+    {error&&<small role="alert">{error}</small>}
     {partial && <small role="alert">Agenda incompleta. Pulsa Actualizar para volver a cargar los datos.</small>}
     <div className={calendar ? "agenda-split" : ""}>
     {calendar ? <Month day={day} today={props.today} events={all} selectDay={selectDay}/> :
@@ -41,7 +87,7 @@ export default function CommercialAgenda(props) {
     <div className="agenda-detail">
     {calendar && <h3 aria-live="polite">{day.split("-").reverse().join("/")} · {events.length} {events.length===1?"actividad":"actividades"}</h3>}
     {!events.length && !partial && <small>Sin actividades para estas fechas.</small>}
-    {events.slice(0,expanded ? events.length : 4).map(event=>
+    {events.slice(0,expanded ? events.length : 4).map(event=>event.activity ? <ActivityEntry key={event.key} row={event.activity} edit={edit}/> :
       <Link className="agenda-event" key={event.key} to={event.to} state={event.state}>
         <time dateTime={event.date} className={event.date<props.today?"negative":""}>
           {event.date.split("-").reverse().join("/")}
@@ -55,6 +101,9 @@ export default function CommercialAgenda(props) {
     </button>}
     </div>
     </div>
+    {rows?.some(a=>a.done)&&<details><summary>Actividades completadas · {rows.filter(a=>a.done).length}</summary>
+      {rows.filter(a=>a.done).map(a=><ActivityEntry key={a.id} row={a} edit={edit}/>)}
+    </details>}
   </section>;
 }
 

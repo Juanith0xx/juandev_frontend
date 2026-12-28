@@ -1,7 +1,7 @@
 import CommercialAgenda from "./CommercialAgenda";
 import ProjectPriorities from "./ProjectPriorities";
 import {useEffect,useState} from "react";
-import {Link} from "react-router-dom";
+import {Link,useLocation} from "react-router-dom";
 import {FiDownload,FiBriefcase,FiGrid,FiActivity,FiArrowUpRight,FiClock,FiDollarSign,FiRefreshCw,FiTrendingUp,FiUsers} from "react-icons/fi";
 import {commercialAnalytics, loadQuotes} from "../../utils/commercialAnalytics";
 import DashboardPage from "./DashboardPage";
@@ -135,6 +135,11 @@ function Commercial(){
 }
 
 export default function BusinessDashboard(){
+  const location=useLocation();
+  return <DashboardTabs key={location.key}/>;
+}
+
+function DashboardTabs(){
   const [business,setBusiness]=useState(true);
   return <>
     <nav className="biz-tabs" aria-label="Vista del dashboard">

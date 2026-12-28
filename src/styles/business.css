@@ -183,3 +183,14 @@
   .agenda-nav {gap:3px}
   .agenda-nav button {min-width:34px;padding:0 6px}
 }
+.agenda-switch,.activity-form footer {display:flex;flex-wrap:wrap;gap:8px}
+.activity-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:var(--theme-bg-input);padding:16px;border-radius:14px;margin:16px 0}
+.activity-form :is(h3,footer) {grid-column:1/-1;margin:0}
+.activity-form label {display:grid;gap:6px;font-size:13px;min-width:0}
+.activity-form :is(input,select) {min-width:0;width:100%;background:var(--theme-bg-card);color:inherit;border:1px solid var(--theme-border);border-radius:9px;padding:10px;min-height:44px}
+.activity-form button[type=submit],.agenda-switch button:last-child:nth-child(3) {background:var(--theme-accent);color:var(--jd-accent-ink);margin-left:auto}
+.agenda button.activity-entry {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin:6px 0}
+.activity-entry[data-type="Llamada"] svg {color:#619be4}
+.activity-entry[data-type="Recordatorio"] svg {color:#db912f}
+.agenda summary {cursor:pointer;margin-top:14px}
+@media(max-width:560px){.activity-form{grid-template-columns:minmax(0,1fr)}}
