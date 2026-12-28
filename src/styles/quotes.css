@@ -191,3 +191,5 @@ body:has(.quote-email[open]) {overflow:hidden}
 .qh-empty,.qh-editor {display:grid;gap:12px;padding:16px;border:1px solid var(--theme-border);border-radius:12px;margin-top:8px}
 .qh-empty {justify-items:start}
 .quote-history .qh-editor .qh-actions {display:flex;flex-wrap:wrap}
+.quote-history .qh-actions .qh-delete {color:var(--theme-danger,#c74747);border-color:currentColor}
+.quote-history .qh-actions .qh-delete:hover {background:color-mix(in srgb,currentColor 10%,transparent)}

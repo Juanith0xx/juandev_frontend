@@ -1,5 +1,5 @@
 import {useNavigate} from "react-router-dom";
-import {FiFileText,FiMail,FiEdit2,FiCopy,FiRefreshCw,FiX,FiClock,FiCheck} from "react-icons/fi";
+import {FiTrash2,FiFileText,FiMail,FiEdit2,FiCopy,FiRefreshCw,FiX,FiClock,FiCheck} from "react-icons/fi";
 import {useEffect,useRef,useState} from "react";
 import api from "../../api/axios";
 import {formatMoney} from "../../utils/formatMoney";
@@ -34,6 +34,20 @@ export default function QuoteHistory({initialSearch="",onClose,onCopy,onPreview,
     setChange(null);
     setNotice("");
     setFilter({...filter,offset:0,...next});
+  }
+  async function removeQuote(row) {
+    const {snapshot:q,versions}=row;
+    const count=versions===1?"1 versión":versions+" versiones";
+    if(!window.confirm("¿Eliminar definitivamente "+q.ref+" de "+q.client+"?\n\nSe borrarán del historial todas las versiones ("+count+"). Esta acción no se puede deshacer. Los correos enviados y los PDF descargados se conservarán.")) return;
+    setBusy(true);
+    try {
+      await api.delete("/quotes/history/"+row.id,{data:{ref:q.ref,versions}});
+      refresh({});
+      setNotice("Cotización "+q.ref+" eliminada.");
+      window.dispatchEvent(new Event("crm-updated"));
+    } catch(err) {
+      setNotice(err.response?.data?.message || "No se pudo confirmar la eliminación. Actualiza el historial.");
+    } finally {setBusy(false)}
   }
   async function update() {
     setBusy(true);
@@ -141,8 +155,10 @@ export default function QuoteHistory({initialSearch="",onClose,onCopy,onPreview,
               {current && (row.project_id || status==="accepted") &&
                 <button disabled={busy} onClick={()=>project(row)}>{row.project_id?"Ver proyecto":"Convertir en proyecto"}</button>}
 
+              {current && !row.project_id && <button className="qh-delete" disabled={busy || !row.versions}
+                onClick={()=>removeQuote(row)}><FiTrash2 aria-hidden="true"/>Eliminar</button>}
             </div>
-
+            {current && row.project_id && <p>Eliminación bloqueada por proyecto asociado.</p>}
           </li>;
         })}</ul>}
       {(filter.offset>0 || page?.more) && <div className="quote-head">
