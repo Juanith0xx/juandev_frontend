@@ -1,3 +1,4 @@
+import ProjectPriorities from "./ProjectPriorities";
 import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 import {FiDownload,FiBriefcase,FiGrid,FiActivity,FiArrowUpRight,FiCalendar,FiClock,FiDollarSign,FiRefreshCw,FiTrendingUp,FiUsers} from "react-icons/fi";
@@ -62,6 +63,7 @@ function Commercial(){
           <small>{hint}</small>
         </section>)}
     </div>
+    <ProjectPriorities summary={f} projects={projects}/>
     <div className="biz-grid">
       <section>
         <header>
