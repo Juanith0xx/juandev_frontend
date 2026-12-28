@@ -1,3 +1,5 @@
+import QuoteTax from "./QuoteTax";
+import {taxSummary} from "../../utils/quoteTax";
 import {useLocation} from "react-router-dom";
 import QuoteHistory from "./QuoteHistory";
 import QuoteEmail from "./QuoteEmail";
@@ -18,6 +20,13 @@ import "../../styles/quotes.css";
 const blank = () => ({ name: "", unit: "fixed", qty: 1, rate: "" });
 const reference = () => "COT-" + Date.now().toString(36).toUpperCase();
 
+function emailTotal(quote,current,total) {
+  const amounts=quote.historyId ? quote.breakdown : current;
+  if(!quote.tax || !amounts) return formatMoney(Number(quote.historyTotal ?? total),quote.currency);
+  const net=amounts.label+" "+formatMoney(amounts.net);
+  return quote.tax.kind==="exempt" ? net : net+" · "+amounts.grossLabel+" "+formatMoney(amounts.gross);
+}
+
 export default function QuotesPage() {
   const location=useLocation();
   const {contact,quoteRef} = location.state || {};
@@ -36,6 +45,7 @@ export default function QuotesPage() {
     form.current.elements.namedItem("phone").value = q.phone || "";
     setRecipient(q.email || "");
     setCurrency(q.currency);
+    setTax(q.tax);
     setItems(q.items);
     setNotes(q.notes);
     setPricing({rates:q.percentages ?? initialPricing.rates, payments:q.payments ?? [],
@@ -110,6 +120,7 @@ export default function QuotesPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [ref, setRef] = useState(reference);
+  const [tax,setTax]=useState();
   const [pricing,setPricing] = useState(initialPricing);
   const [notes, setNotes] = useState("");
   const [currency, setCurrency] = useState("UF");
@@ -152,6 +163,8 @@ export default function QuotesPage() {
   const payments = pricing.payments.map(m => ({name:m.name,percent:Number(m.percent)}));
   const valid = !payments.length || payments.reduce((sum,m)=>sum+Math.round(m.percent*100),0) === 10000;
   const result = calculate(base,percentages,payments);
+  const config=tax?.kind==="fees" ? {...tax,years:Array.from({length:payments.length||1},(_,i)=>tax.years[i]??tax.years.at(-1))} : tax;
+  const breakdown=valid ? taxSummary(result,config) : null;
   const total = result.total / factor;
   const money = amount => formatMoney(amount/factor,currency);
   function patch(index, changes) {
@@ -189,7 +202,7 @@ export default function QuotesPage() {
     setBusy(true);
     setMessage("");
     try {
-      const payload = {...fields, plan:pricing.plan, costs:pricing.costs, percentages, payments, days: Number(fields.days), ref, currency,
+      const payload = {...fields,tax:config, plan:pricing.plan, costs:pricing.costs, percentages, payments, days: Number(fields.days), ref, currency,
         items: items.map(i => ({name:i.name, unit:i.unit, qty: Number(i.qty), rate: Number(i.rate)}))};
       if (detailed) payload.proposal = proposal;
       if (action === "save") {
@@ -221,7 +234,7 @@ export default function QuotesPage() {
     {historyOpen && <QuoteHistory initialSearch={quoteRef} mail={mail} onPreview={(url,code)=>{setHistoryRef(code);setPreview(url)}}
       onSend={row=>{setHistoryOpen(false);setOutgoing({...row.snapshot,historyId:row.id,historyTotal:row.total})}}
       onCopy={copyQuote} onClose={()=>setHistoryOpen(false)}/> }
-    {outgoing && <QuoteEmail quote={outgoing} sender={correo.sender} signature={correo.signature} total={formatMoney(Number(outgoing.historyTotal ?? total),outgoing.currency)}
+    {outgoing && <QuoteEmail quote={outgoing} sender={correo.sender} signature={correo.signature} total={emailTotal(outgoing,breakdown,total)}
       onPreview={url=>{setHistoryRef(outgoing.ref);setPreview(url)}} onClose={(address,saved)=>{
         setOutgoing(null);
         if (address) {
@@ -239,7 +252,7 @@ export default function QuotesPage() {
     </dialog>
     <QuoteCatalog uf={uf} dialog={dialog} rows={catalog || []} currency={currency} onSaved={updateCatalog}/>
     <form ref={form} className="quote" onSubmit={submit} onChange={() => setMessage("")}
-    onReset={() => { setRecipient(""); setDetailed(false); setProposal(proposalTemplate); setPricing(initialPricing); setNotes(""); setItems([blank()]); setCurrency("UF"); setRef(reference()); setMessage(""); }}>
+    onReset={() => { setRecipient(""); setDetailed(false); setProposal(proposalTemplate); setPricing(initialPricing); setNotes(""); setItems([blank()]); setTax(undefined); setCurrency("UF"); setRef(reference()); setMessage(""); }}>
     <div className="quote-head">
       <h1>{detailed ? "Propuesta comercial" : "Cotización"}</h1>
       <div className="flex flex-wrap gap-2">
@@ -295,7 +308,7 @@ export default function QuotesPage() {
             const base = i.base ?? {currency, rate:i.rate};
             return {...i, base, rate:priceIn({base}, target, uf)};
           }));
-          setCurrency(target);
+          setTax(undefined); setCurrency(target);
         }}><option>UF</option><option>CLP</option></select></label>
       </div>
       {detailed && <ProposalEditor value={proposal} onChange={setProposal}/>}
@@ -320,7 +333,9 @@ export default function QuotesPage() {
         <button type="button" disabled={items.length >= 8} onClick={() => setItems([...items, blank()])}>+ Agregar servicio</button>
       </div>
       <QuotePricing pricing={pricing} setPricing={setPricing} valid={valid} money={money}
-        milestones={result.milestones} revenue={pending ? null : currency === "CLP" ? total : uf ? Math.round(total*uf.value) : null}/>
+        milestones={result.milestones} revenue={pending ? null : currency === "CLP" ? (breakdown?.net??total) : uf ? Math.round(total*uf.value) : null}/>
+      {currency==="CLP" ? <QuoteTax tax={config} summary={pending?null:breakdown} payments={payments} change={setTax}/> :
+        <p>Selecciona CLP para desglosar honorarios o IVA.</p>}
       <label className="quote-notes">Condiciones y plazos<textarea value={notes} onChange={e => setNotes(e.target.value)} name="notes" rows={3} maxLength={300} placeholder="Alcance, entrega, impuestos y forma de pago" /></label>
     </fieldset>
     <section className="quote-summary" aria-label="Resumen de cotización">
@@ -337,8 +352,13 @@ export default function QuotesPage() {
           <span>{a.label} ({a.percent}%)</span><b>{money(a.amount)}</b>
         </div>)}
       </div>}
-      <span>{pending ? "Subtotal · faltan datos" : "Total"}</span>
-      <strong aria-live="polite">{formatMoney(total,currency)}</strong>
+      {breakdown && !pending && config.kind!=="exempt" && <div className="quote-lines">
+        {config.mode!=="net" && <div><span>{breakdown.label}</span><b>{money(breakdown.net)}</b></div>}
+        <div><span>{breakdown.taxLabel}</span><b>{money(breakdown.charge)}</b></div>
+        {config.mode==="net" && <div><span>{breakdown.grossLabel}</span><b>{money(breakdown.gross)}</b></div>}
+      </div>}
+      <span>{pending ? "Subtotal · faltan datos" : breakdown ? (config.kind==="exempt" || config.mode==="net" ? breakdown.label : breakdown.grossLabel) : "Total"}</span>
+      <strong aria-live="polite">{formatMoney(config?.kind==="iva" && breakdown ? breakdown.gross : total,currency)}</strong>
       <button type="submit" value="pdf" disabled={busy || pending || !valid} className="theme-btn-primary">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
         Descargar PDF

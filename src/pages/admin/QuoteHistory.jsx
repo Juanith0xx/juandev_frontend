@@ -131,7 +131,7 @@ export default function QuoteHistory({initialSearch="",onClose,onCopy,onPreview,
               <dt>Vigencia de la cotización</dt><dd>{q.days} {q.days===1?"día":"días"} · Hasta el {row.deadline}</dd>
             </dl>
             <div className="qh-summary"><span>{q.items.map(i=>i.name).join(" · ")}</span>
-              <strong>{formatMoney(Number(total),q.currency)}</strong></div>
+              <strong>{q.breakdown?.label} {formatMoney(Number(total),q.currency)}</strong></div>
             {row.rejection_reason && <p>Motivo de rechazo · {row.rejection_reason}</p>}
             <div className="qh-actions">
               <button disabled={busy} onClick={()=>preview(row)}><FiFileText aria-hidden="true"/>Ver PDF</button>

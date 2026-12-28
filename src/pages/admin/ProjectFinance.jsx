@@ -57,9 +57,12 @@ export default function ProjectFinance({project:p,busy,setBusy,onChange}){
       <small>{uf?"1 UF = $"+uf.value.toLocaleString("es-CL")+" · "+uf.date.split("-").reverse().join("/"):
         uf===false?"UF no disponible · Conversión pendiente":"Consultando UF…"}</small>
     </div>
+    {p.breakdown && <small>{p.breakdown.fees?"Registra pagos líquidos.":"Registra pagos sin IVA."}
+      {p.breakdown.charge>0 && " "+p.breakdown.grossLabel+" "+money(p.breakdown.gross)+" · "+p.breakdown.taxLabel+" "+money(p.breakdown.charge)}
+    </small>}
     <div className="cp-payments">
       <div className="cp-totals">
-        {[["Inversión",p.total],["Recibido",p.paid],["Saldo pendiente",p.balance]].map(([label,value])=>
+        {[[p.breakdown?.label || "Inversión",p.total],["Recibido",p.paid],["Saldo pendiente",p.balance]].map(([label,value])=>
           <div key={label}>{label}<strong>{formatMoney(value,p.currency)}</strong>{equivalent(value,p.currency)}</div>)}
       </div>
       <div className="quote-head">
