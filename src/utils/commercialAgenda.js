@@ -36,3 +36,16 @@ export function commercialAgenda({today, active, crm, quotes}) {
   }
   return groups;
 }
+
+// Calendar days are already in Chilean time. Use UTC for arithmetic only.
+export function agendaMonth(day, offset = 0) {
+  const [year, month] = day.split("-").map(Number);
+  const start = new Date(Date.UTC(year, month - 1 + offset, 1));
+  const count = new Date(Date.UTC(year, month + offset, 0)).getUTCDate();
+  const prefix = start.toISOString().slice(0,7);
+  return {
+    label: start.toLocaleDateString("es-CL", {month:"long",year:"numeric",timeZone:"UTC"}),
+    column: (start.getUTCDay()+6)%7+1,
+    days: Array.from({length:count}, (_,i)=>prefix+"-"+String(i+1).padStart(2,"0")),
+  };
+}
