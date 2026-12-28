@@ -125,3 +125,14 @@
 .biz-month>span {position:absolute;white-space:nowrap}
 .biz .biz-export {font-weight:600;font-size:13px;min-height:40px;padding:0 12px;background:var(--theme-accent-soft);border-radius:9px}
 .biz .biz-export:hover {text-decoration:underline}
+.sales-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.sales-summary>div {background:var(--theme-bg-input);border-radius:12px;padding:12px}
+.sales-summary strong {font-size:clamp(17px,2vw,24px);color:var(--theme-accent)}
+.sales-stage {display:grid;grid-template-columns:92px 1fr 30px;gap:12px;align-items:center;margin-top:16px}
+.sales-stage b {text-align:right}
+.sales-stage .biz-track {margin:0}
+.sales-table {overflow:auto;margin:12px 0}
+.sales-table table {width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.sales-table :is(td,th) {text-align:right;padding:9px 4px;border-bottom:1px solid var(--theme-border)}
+.sales-table :is(td,th):first-child {text-align:left}
+.sales-table th {font-size:12px;color:var(--theme-text-secondary)}

@@ -1,6 +1,7 @@
 import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 import {FiDownload,FiBriefcase,FiGrid,FiActivity,FiArrowUpRight,FiCalendar,FiClock,FiDollarSign,FiRefreshCw,FiTrendingUp,FiUsers} from "react-icons/fi";
+import {commercialAnalytics, loadQuotes} from "../../utils/commercialAnalytics";
 import DashboardPage from "./DashboardPage";
 import api from "../../api/axios";
 import {businessSummary, monthlyCsv} from "../../utils/businessSummary";
@@ -20,11 +21,15 @@ function Commercial(){
   const [version,reload]=useState(0);
   useEffect(()=>{
     let live=true;
-    const paths=["/commercial-projects?summary=1","/quote-catalog/uf","/crm","/quotes/history"];
-    Promise.all(paths.map(path=>api.get(path).then(r=>r.data).catch(()=>null))).then(([projects,uf,crm,quotes])=>{
-      if(live)setData({projects,uf,crm,quotes});
-    });
-    return ()=>{live=false};
+    const controller = new AbortController();
+    const paths = ["/commercial-projects?summary=1","/quote-catalog/uf","/crm"];
+    const history = loadQuotes((offset,signal) =>
+      api.get("/quotes/history",{params:{offset},signal}).then(r=>r.data), controller.signal);
+    Promise.all([...paths.map(path=>api.get(path).then(r=>r.data)),history].map(p=>p.catch(()=>null)))
+      .then(([projects,uf,crm,quotes])=>{
+        if(live)setData({projects,uf,crm,quotes});
+      });
+    return ()=>{live=false;controller.abort()};
   },[version]);
   const refresh=()=>{setData(null);reload(v=>v+1)};
   if(!data)return <p role="status">Cargando actividad comercial…</p>;
@@ -103,6 +108,7 @@ function Commercial(){
         <Link to={link}>Ver proyectos <FiArrowUpRight/></Link>
       </section>
     </div>
+    <Analytics f={f} projects={projects} quotes={quotes} crm={crm}/>
     <div className="biz-grid">
       <section>
         <h2><FiBriefcase/>Proyectos activos · {f.active.length}</h2>
@@ -137,5 +143,66 @@ export default function BusinessDashboard(){
       <button aria-pressed={!business} onClick={()=>setBusiness(false)}><FiGrid/>Portafolio y reservas</button>
     </nav>
     {business?<div className="biz"><Commercial/></div>:<DashboardPage/>}
+  </>;
+}
+
+const stages = {NEW:"Prospectos", CONTACTED:"Contactados", MEETING:"Reunión", QUOTATION:"Cotización", WON:"Clientes", LOST:"Perdidos"};
+
+function Analytics({f, projects, quotes, crm}) {
+  const a = commercialAnalytics(f, projects, quotes);
+  const counts = Object.entries(stages).map(([key,label]) =>
+    [label, crm?.filter(c=>c.status===key).length]);
+  return <>
+    <div className="biz-grid">
+      <section>
+        <header><h2><FiTrendingUp/>Ventas del período</h2><small>CLP</small></header>
+        <div className="sales-summary">
+          <div><small>Conversión</small><strong>{percent(a.conversion)}</strong>
+            <small>{quotes ? `${a.won} de ${a.issued} · Aceptadas` : "Historial no disponible"}</small>
+          </div>
+          <div><small>Ticket promedio</small><strong>{amount(a.ticket)}</strong>
+            <small>Proyectos nuevos sin cancelar · {a.count}</small>
+          </div>
+        </div>
+        <small>Conversión por fecha de la última versión, sin borradores.</small>
+        <h3>Servicios más vendidos</h3>
+        <small>Valor contratado por servicio principal del proyecto</small>
+        {a.services.map(s=><div className="biz-row" key={s.name}>
+          <span>{s.name} × {s.count}</span><b>{amount(s.value)}</b>
+        </div>)}
+        {!a.count && <small>Sin proyectos nuevos en este período.</small>}
+      </section>
+      <section>
+        <h2><FiUsers/>Embudo comercial</h2>
+        <small>Etapa actual de todos los contactos</small>
+        {counts.map(([label,n])=><div className="sales-stage" key={label}>
+          {label}<div className="biz-track"><div style={{width:percentWidth(crm?.length ? n/crm.length : 0)}}/></div><b>{n??"—"}</b>
+        </div>)}
+      </section>
+    </div>
+    <div className="biz-grid">
+      <section>
+        <h2>Comparativa mensual</h2>
+        <div className="sales-table">
+          <table>
+            <thead><tr><th>Mes</th><th>Cobros</th><th>Resultado</th><th>Margen</th></tr></thead>
+            <tbody>{[...f.months].reverse().map(m=>{
+              const net = m.income==null ? null : m.income-m.labor-m.expenses;
+              return <tr key={m.key}><td>{m.key}</td><td>{amount(m.income)}</td>
+                <td className={net<0?"negative":""}>{amount(net)}</td>
+                <td>{percent(m.income ? net/m.income : null)}</td></tr>;
+            })}</tbody>
+          </table>
+        </div>
+        <small>Margen sobre cobros después de trabajo y gastos registrados.</small>
+      </section>
+      <section>
+        <h2>Proyección de cobros</h2>
+        <div className="biz-balance"><small>Máximo potencial</small><strong>{amount(a.projection)}</strong></div>
+        <div className="biz-row">Saldo total de proyectos<b>{amount(f.balance)}</b></div>
+        <div className="biz-row">Propuestas del período pendientes<b>{amount(a.potential)}</b></div>
+        <small>Supone que se cobran todos los saldos y se aceptan todas las propuestas pendientes sin proyecto asociado.</small>
+      </section>
+    </div>
   </>;
 }
