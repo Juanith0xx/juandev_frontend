@@ -1,7 +1,8 @@
+import CommercialAgenda from "./CommercialAgenda";
 import ProjectPriorities from "./ProjectPriorities";
 import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
-import {FiDownload,FiBriefcase,FiGrid,FiActivity,FiArrowUpRight,FiCalendar,FiClock,FiDollarSign,FiRefreshCw,FiTrendingUp,FiUsers} from "react-icons/fi";
+import {FiDownload,FiBriefcase,FiGrid,FiActivity,FiArrowUpRight,FiClock,FiDollarSign,FiRefreshCw,FiTrendingUp,FiUsers} from "react-icons/fi";
 import {commercialAnalytics, loadQuotes} from "../../utils/commercialAnalytics";
 import DashboardPage from "./DashboardPage";
 import api from "../../api/axios";
@@ -37,7 +38,6 @@ function Commercial(){
   const {projects,uf,crm,quotes}=data;
   if(!projects)return <button onClick={refresh}>No se pudieron cargar los proyectos. Reintentar</button>;
   const f=businessSummary(projects,uf,period);
-  const due=crm?.filter(c=>c.followup&&c.followup<=f.today).sort((a,b)=>(a.followup+a.followupTime).localeCompare(b.followup+b.followupTime));
   const max=Math.max(1,...f.months.flatMap(m=>[m.income,m.expenses+m.labor]));
   return <>
     <header>
@@ -64,6 +64,7 @@ function Commercial(){
         </section>)}
     </div>
     <ProjectPriorities summary={f} projects={projects}/>
+    <CommercialAgenda today={f.today} active={f.active} crm={crm} quotes={quotes}/>
     <div className="biz-grid">
       <section>
         <header>
@@ -128,10 +129,6 @@ function Commercial(){
         <Link className="biz-row" to="/admin/quotes" state={{openHistory:true}}>Cotizaciones aceptadas <b>{quotes?.accepted??"—"}</b></Link>
         <Link className="biz-row" to="/admin/crm">Contactos<b>{crm?.length??"—"}</b></Link>
         {(!quotes||!crm)&&<small role="alert">Hay datos comerciales sin cargar. Pulsa actualizar.</small>}
-        <h3><FiCalendar/>Seguimientos de hoy y atrasados · {due?.length??"—"}</h3>
-        {due?.map(c=><Link key={c.email} className="biz-row" to="/admin/crm" state={{alertEmail:c.email}}>
-          <div>{c.name}<small>{c.task||c.channel}</small></div><small className={c.followup<f.today?"negative":""}>{date(c.followup)} {c.followupTime}</small>
-        </Link>)}
       </section>
     </div>
   </>;

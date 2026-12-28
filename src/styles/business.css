@@ -149,3 +149,14 @@
   .priority-labels {grid-area:2/1/3/-1}
   .priority-filters {flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding-bottom:4px}
 }
+.biz section.agenda a.agenda-event {
+  display:grid;grid-template-columns:110px minmax(0,1fr) auto;
+  gap:16px;margin:0;padding:12px 0;color:inherit;border-top:1px solid var(--theme-border);
+}
+.agenda-event time {font-size:13px;font-variant-numeric:tabular-nums}
+.agenda-event time b {display:block;color:var(--theme-accent)}
+.biz section.agenda a.agenda-event:hover {color:var(--theme-accent)}
+@media(max-width:520px){
+  .biz section.agenda a.agenda-event {grid-template-columns:82px minmax(0,1fr) auto;gap:8px}
+  .agenda .priority-filters {display:grid;grid-template-columns:1fr 1fr;white-space:normal}
+}

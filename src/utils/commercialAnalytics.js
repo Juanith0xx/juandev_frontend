@@ -10,8 +10,8 @@ export async function loadQuotes(getPage, signal) {
       accepted = page.accepted;
     }
     const previous = rows.size;
-    for (const {id, created_at, status, total, snapshot, project_id} of page.rows) {
-      rows.set(id, {created_at, status, total, currency:snapshot.currency, project_id});
+    for (const {id, created_at, status, total, snapshot, project_id, deadline} of page.rows) {
+      rows.set(id, {created_at, status, total, currency:snapshot.currency, project_id, deadline, ref:snapshot.ref});
     }
     if (!page.more) return {pending, accepted, rows:[...rows.values()]};
     if (rows.size === previous) throw new Error("Historial incompleto");
