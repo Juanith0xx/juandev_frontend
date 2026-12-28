@@ -10,7 +10,7 @@ export function ActivityEntry({row,edit}) {
   </button>;
 }
 
-export default function ActivityEditor({row,crm,active,save,cancel}) {
+export default function ActivityEditor({row,crm,active,save,cancel,busy}) {
   const contacts=crm || [];
   return <form className="activity-form" onSubmit={e=>{
     e.preventDefault();
@@ -36,11 +36,11 @@ export default function ActivityEditor({row,crm,active,save,cancel}) {
       <option value="">Sin aviso</option><option value="0">A la hora indicada</option>
       <option value="15">15 minutos antes</option><option value="60">1 hora antes</option>
     </select></label>
-    <small>Guardado solo en este navegador y cuenta. Los avisos aparecen al usar el panel.</small>
+    <small>Se guarda en tu cuenta. Los avisos aparecen al usar el panel.</small>
     <footer>
-      {row.id&&<button type="button" onClick={()=>save({...row,done:!row.done})}>{row.done?"Reabrir":"Marcar como completada"}</button>}
-      <button type="button" onClick={cancel}>Cancelar</button>
-      <button type="submit">Guardar actividad</button>
+      {row.id&&<button disabled={busy} type="button" onClick={()=>save({...row,done:!row.done})}>{row.done?"Reabrir":"Marcar como completada"}</button>}
+      <button disabled={busy} type="button" onClick={cancel}>Cancelar</button>
+      <button disabled={busy} type="submit">Guardar actividad</button>
     </footer>
   </form>;
 }

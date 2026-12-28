@@ -1,4 +1,4 @@
-import {readActivities,reminders} from "../utils/activities";
+
 import {useEffect,useRef,useState} from "react";
 import {useLocation,useNavigate} from "react-router-dom";
 import {FaWhatsapp} from "react-icons/fa";
@@ -42,9 +42,7 @@ export default function Notifications({account}){
       try{
         const {data}=await api.get("/crm/notifications",{timeout:10000});
         if(!Array.isArray(data))throw new Error("Formato inválido");
-        let local=[];
-        try {local=reminders(readActivities(account))} catch { /* Browser storage unavailable */ }
-        if(active){setItems([...local,...data]);setError(false)}
+        if(active){setItems(data);setError(false)}
       }catch(err){
         if(!active)return;
         const code=err.response?.status;

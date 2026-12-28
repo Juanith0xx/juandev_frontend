@@ -1,8 +1,9 @@
 import {useLocation} from "react-router-dom";
 import {useAuth} from "../../context/AuthContext";
-import {activityKey,readActivities} from "../../utils/activities";
+import api from "../../api/axios";
+import {readActivities} from "../../utils/activities";
 import ActivityEditor,{ActivityEntry} from "./ActivityEditor";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useRef} from "react";
 import {Link} from "react-router-dom";
 import {FiArrowUpRight, FiCalendar, FiChevronLeft, FiChevronRight, FiList} from "react-icons/fi";
 import {agendaMonth, commercialAgenda} from "../../utils/commercialAgenda";
@@ -13,23 +14,41 @@ export default function CommercialAgenda(props) {
   const {user}=useAuth();
   const account=user?.id || user?.email;
   const location=useLocation();
-  const [rows,setRows]=useState(()=>{try{return readActivities(account)}catch{return null}});
+  const [rows,setRows]=useState(null);
   const [editing,edit]=useState(null);
   const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [offline,setOffline]=useState(false);
+  const [refresh,reload]=useState(0);
+  const opened=useRef(null);
+  const revision=useRef(0);
+  const [legacy]=useState(()=>{try{return readActivities(account)}catch{return null}});
+  const pending=legacy?.filter(a=>!rows?.some(r=>r.id===a.id)) || [];
   useEffect(()=>{
-    function sync(){
-      try {setRows(readActivities(account))} catch {setRows(null)}
+    if(!account || busy)return;
+    let live=true;
+    async function sync(){
+      const request=++revision.current;
+      try {
+        const {data}=await api.get("/crm/activities",{timeout:10000});
+        if(!Array.isArray(data))throw new Error();
+        if(live && request===revision.current){setRows(data);setOffline(false)}
+      } catch {if(live && request===revision.current)setOffline(true)}
     }
-    window.addEventListener("storage",sync);
-    return ()=>window.removeEventListener("storage",sync);
-  },[account]);
+    sync();
+    const timer=setInterval(sync,30000);
+    window.addEventListener("focus",sync);
+    return ()=>{live=false;clearInterval(timer);window.removeEventListener("focus",sync)};
+  },[account,busy,refresh]);
   useEffect(()=>{
-    if(!location.state?.activityId)return;
-    try {
-      const row=readActivities(account).find(a=>a.id===location.state.activityId);
-      if(row){edit(row);requestAnimationFrame(()=>document.querySelector(".activity-form")?.scrollIntoView({block:"center"}))}
-    } catch {setRows(null)}
-  },[location.key,location.state,account]);
+    if(!location.state?.activityId || opened.current===location.key || !rows)return;
+    const row=rows.find(a=>a.id===location.state.activityId);
+    if(row){
+      opened.current=location.key;
+      edit(row);
+      requestAnimationFrame(()=>document.querySelector(".activity-form")?.scrollIntoView({block:"center"}));
+    }
+  },[location.key,location.state,rows]);
   const groups = commercialAgenda({...props,activities:rows || []});
   const [selected,setSelected] = useState(() =>
     Object.keys(labels).find(key=>groups[key].length) || "today");
@@ -42,15 +61,23 @@ export default function CommercialAgenda(props) {
     setDay(date);
     setExpanded(false);
   }
-  function save(row) {
+  async function importLocal(){
+    setBusy(true);setError("");
     try {
-      const latest=readActivities(account);
-      if(row.id && latest.find(a=>a.id===row.id)?.version!==row.version){
-        setError("La actividad cambió en otra pestaña. Cierra y vuelve a abrirla.");return;
+      for(const row of pending){
+        try {await api.post("/crm/activities",{...row,version:undefined},{timeout:10000})}
+        catch(err){if(err.response?.status!==409)throw err}
       }
-      const item={...row,id:row.id||crypto.randomUUID(),version:crypto.randomUUID()};
-      const next=[item,...latest.filter(a=>a.id!==item.id)];
-      localStorage.setItem(activityKey(account),JSON.stringify(next));
+      window.dispatchEvent(new Event("crm-updated"));
+    } catch {setError("Importación incompleta. Los originales siguen en este navegador.")}
+    finally {setBusy(false)}
+  }
+  async function save(row) {
+    if(busy)return;
+    setBusy(true);
+    try {
+      const {data:item}=await api.post("/crm/activities",{...row,id:row.id||crypto.randomUUID()},{timeout:10000});
+      const next=[item,...rows.filter(a=>a.id!==item.id)];
       setRows(next);
       selectDay(item.date);
       const updated=commercialAgenda({...props,activities:next});
@@ -58,9 +85,12 @@ export default function CommercialAgenda(props) {
         updated[key].some(e=>e.activity?.id===item.id)) || "today");
       edit(null);setError("");
       window.dispatchEvent(new Event("crm-updated"));
-    } catch {setError("No se pudo guardar. Revisa el almacenamiento del navegador.")}
+    } catch(err) {
+      setError(err.response?.status===409 ? "La actividad cambió en otra sesión. Cancela y vuelve a abrirla." :
+        "No se pudo confirmar el guardado. Revisa la agenda antes de reintentar.");
+    } finally {setBusy(false)}
   }
-  const partial = !props.crm || !props.quotes;
+  const partial = !rows || !props.crm || !props.quotes;
   return <section className="priorities agenda">
     <header>
       <h2><FiCalendar/>Agenda comercial</h2>
@@ -71,10 +101,14 @@ export default function CommercialAgenda(props) {
       <button aria-pressed={calendar} onClick={()=>{setCalendar(true);setExpanded(false)}}><FiCalendar/>Calendario</button>
       {account && rows && <button onClick={()=>edit({date:calendar?day:props.today})}>+ Nueva actividad</button>}
     </div>
-    {(!rows||!account)&&<small role="alert">Almacenamiento de actividades no disponible.</small>}
-    {editing && <ActivityEditor key={editing.id||"new"} row={editing} crm={props.crm} active={props.active} save={save} cancel={()=>{edit(null);setError("")}}/>}
+    {offline ? <small role="alert">No se pudieron actualizar las actividades. <button onClick={()=>reload(n=>n+1)}>Reintentar</button></small>
+      : !rows && <small>Cargando actividades…</small>}
+    {!legacy && <small>No se pudo leer la copia de este navegador.</small>}
+    {rows && pending.length>0 && <p><button disabled={busy} onClick={importLocal}>Importar actividades locales ({pending.length})</button>
+      <small>Se copiarán a tu cuenta sin borrar los originales ni reemplazar las actividades ya sincronizadas.</small></p>}
+    {editing && <ActivityEditor busy={busy} key={editing.id||"new"} row={editing} crm={props.crm} active={props.active} save={save} cancel={()=>{edit(null);setError("")}}/>}
     {error&&<small role="alert">{error}</small>}
-    {partial && <small role="alert">Agenda incompleta. Pulsa Actualizar para volver a cargar los datos.</small>}
+    {(!props.crm || !props.quotes) && <small role="alert">Agenda incompleta. Pulsa Actualizar para volver a cargar los datos.</small>}
     <div className={calendar ? "agenda-split" : ""}>
     {calendar ? <Month day={day} today={props.today} events={all} selectDay={selectDay}/> :
     <div className="priority-filters" role="group" aria-label="Fechas de la agenda">
