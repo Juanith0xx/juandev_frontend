@@ -1,3 +1,4 @@
+import PortalAccess from "./PortalAccess";
 import ProjectReport from "./ProjectReport";
 import PhaseFindings from "./PhaseFindings";
 import {useEffect,useState,useRef} from "react";
@@ -115,6 +116,7 @@ export default function ProjectWorkflow({project,busy,setBusy,onSaved,onDelivery
     finally{setBusy(false)}
   }
   return <section className="wf">
+    <PortalAccess project={project} busy={busy} setBusy={setBusy} onChange={onDelivery} dirty={!!draft}/>
     <div className="quote-head"><h3>Plan de ejecución</h3>
       {plan && <button disabled={locked} onClick={()=>setEdit(!edit)}><FiEdit2/>{edit?"Ver tareas":"Editar etapas"}</button>}
     </div>

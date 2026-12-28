@@ -83,7 +83,8 @@ function Details({project:p,onClose,onChange}){
         <h3>Actividad</h3>
         {p.events.map((ev,i)=><div key={i} className="cp-event">
           <small>{new Date(ev.at).toLocaleString("es-CL",{hourCycle:"h23",timeZone:"America/Santiago"})}</small>
-          <strong>{ev.action==="cost"?(ev.kind==="time"?"Trabajo":"Gasto · "+ev.category)+" · "+formatMoney(ev.amount):ev.action==="voidCost"?"Costo anulado":ev.action==="report"?ev.kind+" enviado · "+ev.progress+" %":ev.action==="workflow"?ev.name+" · "+ev.completed+"/"+ev.count+" tareas · "+ev.progress+" %":ev.action==="created"?"Proyecto creado":ev.action==="payment"?"Pago recibido · "+money(ev.amount):stages[ev.stage]+" · "+ev.progress+" %"}</strong>
+          <strong>{ev.action==="invitation"?"Invitación enviada a "+ev.email:ev.action==="portal"?(ev.mode==="create"?"Enlace del portal creado":"Acceso al portal revocado"):ev.action==="cost"?(ev.kind==="time"?"Trabajo":"Gasto · "+ev.category)+" · "+formatMoney(ev.amount):ev.action==="voidCost"?"Costo anulado":ev.action==="report"?ev.kind+" enviado · "+ev.progress+" %":ev.action==="workflow"?ev.name+" · "+ev.completed+"/"+ev.count+" tareas · "+ev.progress+" %":ev.action==="created"?"Proyecto creado":ev.action==="payment"?"Pago recibido · "+money(ev.amount):stages[ev.stage]+" · "+ev.progress+" %"}</strong>
+          {ev.action==="portal" && ev.mode==="create" && <small>{ev.visits||0} aperturas · {ev.downloads||0} descargas</small>}
           {ev.action==="report" && <><small>Para · {ev.email}</small><span>{ev.subject}</span><small>{ev.filename} · Versión {ev.revision}</small></>}
           {ev.action==="update" && <small>Inicio {date(ev.starts)} · Entrega {date(ev.deadline)}</small>}
           {ev.note && <p>{ev.note}</p>}

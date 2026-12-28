@@ -3,14 +3,20 @@ import { useEffect, useRef, useState } from "react";
 import api from "../../api/axios";
 import NavIcon from "../../components/public/NavIcon";
 
-export default function QuoteEmail({quote, sender, signature, total, report, onClose, onPreview}) {
+export default function QuoteEmail({quote, sender, signature, total, report, portal, onClose, onPreview}) {
   const {theme} = useTheme();
   const dialog = useRef(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const type = report?.kind || (quote.proposal ? "Propuesta comercial" : "Cotización");
+  const type = portal?.kind || report?.kind || (quote.proposal ? "Propuesta comercial" : "Cotización");
   const greeting = quote.proposal?.contact?.trim() ? `Hola, ${quote.proposal.contact.trim()}:` : "Hola,";
-  const body = report ? `Hola, ${quote.client.trim()}:
+  const body = portal ? `Hola, ${quote.client.trim()}:
+
+Te comparto el acceso al proyecto «${portal.name}». Podrás consultar su avance, entregables y pagos${portal.pdf?" y descargar el informe":""}.
+
+El enlace es privado y vence el ${portal.expires}. Por favor, no lo reenvíes.
+
+Saludos cordiales,` : report ? `Hola, ${quote.client.trim()}:
 
 Adjunto el ${type.toLowerCase()} del proyecto «${report.name}». El avance registrado es del ${report.progress} %. En el documento encontrarás el detalle de las etapas y las recomendaciones disponibles.
 
@@ -36,7 +42,10 @@ Saludos cordiales,`;
     setBusy(action);
     try {
       if (action === "send") {
-        const {data} = report
+        if(portal?.local)return;
+        const {data} = portal
+          ? await api.post("/commercial-projects/"+portal.id+"/portal/email",{...fields,theme,origin:location.origin,token:portal.token})
+          : report
           ? await api.post(report.url+"/email",{...fields,theme,revision:report.revision})
           : await api.post("/quotes/email", payload);
         onClose(fields.email,data.saved,data);
@@ -49,7 +58,7 @@ Saludos cordiales,`;
     } catch (err) {
       let detail = err.response?.data;
       if (detail instanceof Blob) detail = await detail.text().then(JSON.parse).catch(()=>null);
-      setError(detail?.message || (report && action==="send" ? "Revisa Enviados en Gmail antes de reintentar. No se pudo confirmar el envío." : "No se pudo confirmar la operación. Revisa tu conexión."));
+      setError(detail?.message || ((report||portal) && action==="send" ? "Revisa Enviados en Gmail antes de reintentar. No se pudo confirmar el envío." : "No se pudo confirmar la operación. Revisa tu conexión."));
     } finally {
       setBusy("");
     }
@@ -88,14 +97,17 @@ Saludos cordiales,`;
           Ver portafolio
         </a>
       </section>}
-      <div className="quote-template">
+      {portal?<div className="quote-template">
+        <div><b>Acceso privado · {quote.ref}</b><p>{portal.local?"Solo vista previa en local. Envío disponible al publicar.":"El mensaje incluirá el botón para abrir el portal."}</p></div>
+        <a href={portal.link} target="_blank" rel="noreferrer">Ver portal</a>
+      </div>:<div className="quote-template">
         <div><b>{report?"Informe-":""}{quote.ref}.pdf</b><p>{quote.client} · {total}</p></div>
         <button type="submit" value="preview" disabled={!!busy}>{busy === "preview" ? "Generando…" : "Ver PDF"}</button>
-      </div>
+      </div>}
       {error && <p role="alert">{error}</p>}
       <div className="quote-head">
         <button type="button" disabled={!!busy} onClick={()=>onClose()}>Cancelar</button>
-        <button type="submit" value="send" className="theme-btn-primary" disabled={!!busy}>
+        <button type="submit" value="send" className="theme-btn-primary" disabled={!!busy||portal?.local}>
           <NavIcon name="mail" size={17}/>{busy === "send" ? "Enviando…" : "Enviar correo"}
         </button>
       </div>

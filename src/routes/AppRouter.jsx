@@ -1,3 +1,4 @@
+import ClientPortal from "../pages/public/ClientPortal";
 import CommercialProjects from "../pages/admin/CommercialProjects";
 import CrmPage from "../pages/admin/CrmPage";
 import QuotesPage from "../pages/admin/QuotesPage";
@@ -47,6 +48,7 @@ function LabRoute({ children }) {
 function AppRouter() {
   return (
     <Routes>
+      <Route path="/portal/:id" element={<ClientPortal/>}/>
       {/* PUBLIC */}
 
       <Route
