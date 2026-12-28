@@ -45,3 +45,15 @@ export function businessSummary(projects,uf,period=6,now=new Date()){
     net:income===null?null:income-labor-expenses,
     margin:contracted&&!missing?(contracted-cost)/contracted:null};
 }
+
+export function monthlyCsv({months, today, rate}) {
+  const rows = months.map(({key, income, labor, expenses}) => [
+    key, income ?? "N/D", labor, expenses,
+    income == null ? "N/D" : income - labor - expenses,
+    today, rate == null ? "N/D" : String(Number(rate)).replace(".", ","),
+  ].join(";"));
+  return "\uFEFF" + [
+    "Mes;Cobros CLP;Trabajo CLP;Gastos CLP;Resultado antes de impuestos CLP;Fecha de consulta;UF de referencia CLP",
+    ...rows,
+  ].join("\r\n") + "\r\n";
+}

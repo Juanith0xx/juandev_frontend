@@ -123,3 +123,5 @@
 .biz-axis {display:flex;flex-direction:column;justify-content:space-between;height:176px;margin-top:18px;text-align:right}
 .biz-axis small {font-size:11px;line-height:16px}
 .biz-month>span {position:absolute;white-space:nowrap}
+.biz .biz-export {font-weight:600;font-size:13px;min-height:40px;padding:0 12px;background:var(--theme-accent-soft);border-radius:9px}
+.biz .biz-export:hover {text-decoration:underline}

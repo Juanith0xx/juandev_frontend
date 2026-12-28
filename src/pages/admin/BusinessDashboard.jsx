@@ -1,9 +1,9 @@
 import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
-import {FiBriefcase,FiGrid,FiActivity,FiArrowUpRight,FiCalendar,FiClock,FiDollarSign,FiRefreshCw,FiTrendingUp,FiUsers} from "react-icons/fi";
+import {FiDownload,FiBriefcase,FiGrid,FiActivity,FiArrowUpRight,FiCalendar,FiClock,FiDollarSign,FiRefreshCw,FiTrendingUp,FiUsers} from "react-icons/fi";
 import DashboardPage from "./DashboardPage";
 import api from "../../api/axios";
-import {businessSummary} from "../../utils/businessSummary";
+import {businessSummary, monthlyCsv} from "../../utils/businessSummary";
 import {formatMoney} from "../../utils/formatMoney";
 import "../../styles/business.css";
 
@@ -59,7 +59,15 @@ function Commercial(){
     </div>
     <div className="biz-grid">
       <section>
-        <header><h2>Cobros y costos</h2><small>Por mes · CLP</small></header>
+        <header>
+          <h2>Cobros y costos</h2>
+          <a className="biz-export"
+            href={"data:text/csv;charset=utf-8," + encodeURIComponent(monthlyCsv(f))}
+            download={`Finanzas-${f.months[0].key}-a-${f.months.at(-1).key}.csv`}
+            title="Descargar los movimientos mensuales del período en CLP">
+            <FiDownload/> Exportar CSV
+          </a>
+        </header>
         <div className="biz-key"><span>Cobros</span><span>Trabajo y gastos</span></div>
         {f.income===0 && !f.labor && !f.expenses ?
           <div className="biz-empty"><FiActivity size={26}/><b>Sin movimientos en este período</b><small>Selecciona otro período para consultar meses anteriores.</small></div> :

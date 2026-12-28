@@ -1,4 +1,4 @@
-import {businessSummary} from "../src/utils/businessSummary.js";
+import {businessSummary, monthlyCsv} from "../src/utils/businessSummary.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 const now=new Date("2026-12-28T12:00:00Z");
@@ -26,4 +26,15 @@ test("Los proyectos cancelados conservan movimientos, sin sumar contrato",()=>{
  assert.equal(f.active.length,0);
  assert.equal(f.contracted,0);
  assert.equal(f.income,2);
+});
+
+test("CSV respeta el período y conserva las pérdidas y la UF decimal", () => {
+  const csv = monthlyCsv(businessSummary([p], {date:"2026-12-28",value:41000.25}, 1, now));
+  assert.equal(csv.trim().split("\r\n").length, 2);
+  assert.match(csv, /2026-12;0;15000;0;-15000;2026-12-28;41000,25/);
+});
+
+test("CSV distingue cobros sin conversión de montos cero", () => {
+  const csv = monthlyCsv(businessSummary([p], null, 2, now));
+  assert.match(csv, /2026-11;N\/D;0;0;N\/D;/);
 });
