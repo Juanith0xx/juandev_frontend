@@ -6,7 +6,7 @@ import ActivityEditor,{ActivityEntry} from "./ActivityEditor";
 import {useEffect,useState,useRef} from "react";
 import {Link} from "react-router-dom";
 import {FiArrowUpRight, FiCalendar, FiChevronLeft, FiChevronRight, FiList} from "react-icons/fi";
-import {agendaMonth, commercialAgenda} from "../../utils/commercialAgenda";
+import {agendaMonth, commercialAgenda, filterAgenda} from "../../utils/commercialAgenda";
 
 const labels = {today:"Hoy", late:"Atrasados", week:"Próximos 7 días", later:"Más adelante"};
 
@@ -49,14 +49,25 @@ export default function CommercialAgenda(props) {
       requestAnimationFrame(()=>document.querySelector(".activity-form")?.scrollIntoView({block:"center"}));
     }
   },[location.key,location.state,rows]);
-  const groups = commercialAgenda({...props,activities:rows || []});
+  const [query,setQuery]=useState("");
+  const [type,setType]=useState("");
+  const filtering=Boolean(query.trim() || type);
+  const {filtered:groups,completed}=filterAgenda(
+    commercialAgenda({...props,activities:rows || []}), {...props,rows,query,type}
+  );
   const [selected,setSelected] = useState(() =>
     Object.keys(labels).find(key=>groups[key].length) || "today");
   const [expanded,setExpanded] = useState(false);
   const [calendar,setCalendar] = useState(false);
   const [day,setDay] = useState(props.today);
-  const all = Object.values(groups).flat();
-  const events = calendar ? all.filter(event=>event.date===day) : groups[selected];
+  const all = [ ...groups.late, ...groups.today, ...groups.week, ...groups.later ];
+  function changeFilter(text,kind) {
+    setQuery(text);
+    setType(kind);
+    setExpanded(false);
+    setSelected(text.trim() || kind ? "all" : "today");
+  }
+  const events = calendar ? all.filter(event=>event.date===day) : selected==="all" ? all : groups[selected];
   function selectDay(date) {
     setDay(date);
     setExpanded(false);
@@ -79,6 +90,7 @@ export default function CommercialAgenda(props) {
       const {data:item}=await api.post("/crm/activities",{...row,id:row.id||crypto.randomUUID()},{timeout:10000});
       const next=[item,...rows.filter(a=>a.id!==item.id)];
       setRows(next);
+      changeFilter("","");
       selectDay(item.date);
       const updated=commercialAgenda({...props,activities:next});
       setSelected(Object.keys(updated).find(key=>
@@ -109,9 +121,20 @@ export default function CommercialAgenda(props) {
     {editing && <ActivityEditor busy={busy} key={editing.id||"new"} row={editing} crm={props.crm} active={props.active} save={save} cancel={()=>{edit(null);setError("")}}/>}
     {error&&<small role="alert">{error}</small>}
     {(!props.crm || !props.quotes) && <small role="alert">Agenda incompleta. Pulsa Actualizar para volver a cargar los datos.</small>}
+    <div className="agenda-search">
+      <input type="search" aria-label="Buscar en la agenda" placeholder="Actividad, cliente, proyecto o referencia"
+        value={query} onChange={e=>changeFilter(e.target.value,type)}/>
+      <select aria-label="Tipo de actividad" value={type} onChange={e=>changeFilter(query,e.target.value)}>
+        <option value="">Todos los tipos</option>
+        {["Reunión","Llamada","Recordatorio","Seguimiento","Entrega","Cotización"].map(t=><option key={t}>{t}</option>)}
+      </select>
+      {filtering && <button onClick={()=>changeFilter("","")}>Limpiar</button>}
+    </div>
+    {filtering && <small aria-live="polite">Todas las fechas · {all.length} pendientes · {completed.length} completadas</small>}
     <div className={calendar ? "agenda-split" : ""}>
     {calendar ? <Month day={day} today={props.today} events={all} selectDay={selectDay}/> :
     <div className="priority-filters" role="group" aria-label="Fechas de la agenda">
+      {filtering && <button aria-pressed={selected==="all"} onClick={()=>{setSelected("all");setExpanded(false)}}>Todas · {all.length}</button>}
       {Object.entries(labels).map(([key,label])=>
         <button key={key} aria-pressed={key===selected}
           onClick={()=>{setSelected(key);setExpanded(false)}}>
@@ -135,8 +158,8 @@ export default function CommercialAgenda(props) {
     </button>}
     </div>
     </div>
-    {rows?.some(a=>a.done)&&<details><summary>Actividades completadas · {rows.filter(a=>a.done).length}</summary>
-      {rows.filter(a=>a.done).map(a=><ActivityEntry key={a.id} row={a} edit={edit}/>)}
+    {completed.length>0&&<details><summary>Actividades completadas · {completed.length}</summary>
+      {completed.map(a=><ActivityEntry key={a.id} row={a} edit={edit}/>)}
     </details>}
   </section>;
 }

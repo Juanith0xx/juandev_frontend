@@ -3,7 +3,7 @@ export function commercialAgenda({today, active, crm, quotes, activities=[]}) {
   for (const c of crm ?? []) {
     if (!c.followup) continue;
     events.push({
-      date:c.followup, time:c.followupTime?.slice(0,5), title:c.name || c.email,
+      kind:"Seguimiento", date:c.followup, time:c.followupTime?.slice(0,5), title:c.name || c.email,
       detail:[c.channel || "Seguimiento", c.task].filter(Boolean).join(" · "),
       to:"/admin/crm", state:{alertEmail:c.email}, key:"crm-"+c.email,
     });
@@ -11,7 +11,7 @@ export function commercialAgenda({today, active, crm, quotes, activities=[]}) {
   for (const p of active) {
     if (!p.deadline) continue;
     events.push({
-      date:p.deadline, title:p.name, detail:"Entrega · "+p.client,
+      kind:"Entrega", date:p.deadline, title:p.name, detail:"Entrega · "+p.client,
       to:"/admin/commercial-projects", state:{ref:p.ref}, key:"project-"+p.id,
     });
   }
@@ -20,7 +20,7 @@ export function commercialAgenda({today, active, crm, quotes, activities=[]}) {
     const date = q.deadline.split("/").reverse().join("-");
     if (date < today) continue;
     events.push({
-      date, title:q.ref, detail:"Vence la cotización",
+      kind:"Cotización", date, title:q.ref, detail:"Vence la cotización",
       to:"/admin/quotes", state:{quoteRef:q.ref}, key:"quote-"+q.ref,
     });
   }
@@ -48,4 +48,26 @@ export function agendaMonth(day, offset = 0) {
     column: (start.getUTCDay()+6)%7+1,
     days: Array.from({length:count}, (_,i)=>prefix+"-"+String(i+1).padStart(2,"0")),
   };
+}
+
+const normalize = value => value.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+
+export function filterAgenda(groups, {crm,projects,rows,query,type}) {
+  const contacts = new Map((crm || []).map(c=>[c.email,c]));
+  const contracts = new Map(projects.map(p=>[p.ref,p]));
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  function matches({activity, title, detail, state, kind}) {
+    if (type && type!==kind && type!==activity?.type) return false;
+    if (!words.length) return true;
+    const ref = activity?.ref || state?.ref || state?.quoteRef;
+    const email = activity?.email || state?.alertEmail;
+    const project = contracts.get(ref);
+    const contact = contacts.get(email);
+    const text = normalize([title,detail,activity?.title,activity?.type,ref,email,
+      project?.name,project?.client,contact?.name,contact?.company].join(" "));
+    return words.every(word=>text.includes(word));
+  }
+  const filtered = Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.filter(matches)]));
+  const completed = (rows || []).filter(activity=>activity.done && matches({activity}));
+  return {filtered,completed};
 }

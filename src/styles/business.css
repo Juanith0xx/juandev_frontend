@@ -194,3 +194,16 @@
 .activity-entry[data-type="Recordatorio"] svg {color:#db912f}
 .agenda summary {cursor:pointer;margin-top:14px}
 @media(max-width:560px){.activity-form{grid-template-columns:minmax(0,1fr)}}
+.agenda-search {display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.agenda-search :is(input,select) {
+  min-width:0;max-width:100%;padding:10px 12px;min-height:44px;font:inherit;
+  color:inherit;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-bg-input);
+}
+.agenda-search input {flex:1 1 290px}
+.agenda-search select {flex:0 1 190px}
+.agenda-search button {color:var(--theme-accent)}
+@media(max-width:560px){
+  .agenda-search input {flex-basis:100%}
+  .agenda-search select {flex:1}
+  .agenda .priority-filters button:first-child:nth-last-child(5) {grid-column:1/-1}
+}

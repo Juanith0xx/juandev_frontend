@@ -64,7 +64,7 @@ function Commercial(){
         </section>)}
     </div>
     <ProjectPriorities summary={f} projects={projects}/>
-    <CommercialAgenda today={f.today} active={f.active} crm={crm} quotes={quotes}/>
+    <CommercialAgenda projects={projects} today={f.today} active={f.active} crm={crm} quotes={quotes}/>
     <div className="biz-grid">
       <section>
         <header>

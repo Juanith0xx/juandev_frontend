@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {agendaMonth, commercialAgenda} from "../src/utils/commercialAgenda.js";
+import {agendaMonth, commercialAgenda, filterAgenda} from "../src/utils/commercialAgenda.js";
 
 const today = "2026-12-28";
 test("Ordena horas de Chile y muestra entregas sin hora al final",()=>{
@@ -31,4 +31,24 @@ test("Calendario empieza el lunes y respeta febrero bisiesto",()=>{
 test("Navegación de calendario en ambos sentidos entre años",()=>{
   assert.equal(agendaMonth(today,1).days[0],"2027-01-01");
   assert.equal(agendaMonth("2027-01-01",-1).days.at(-1),"2026-12-31");
+});
+
+test("Busca por cliente, proyecto y referencia sin distinguir acentos",()=>{
+  const rows=[{date:today,title:"Revisar",type:"Llamada",ref:"COT-1",email:"demo",id:1}];
+  const crm=[{email:"demo",name:"José"}];
+  const projects=[{ref:"COT-1",name:"Auditoría"}];
+  const groups=commercialAgenda({today,active:projects,crm,activities:rows});
+  const result=filterAgenda(groups,{rows,crm,projects,query:"JOSE auditoria cot-1",type:"Llamada"});
+  assert.equal(result.filtered.today.length,1);
+  assert.equal(filterAgenda(groups,{rows,crm,projects,query:"",type:"Entrega"}).filtered.today.length,0);
+});
+
+test("Distingue actividades completadas y vencimientos de cotización",()=>{
+  const rows=[{title:"Informe",done:true,type:"Reunión"}];
+  const quotes={rows:[{ref:"COT-10",status:"sent",deadline:"29/12/2026"}]};
+  const groups=commercialAgenda({today,active:[],quotes});
+  const filter=type=>filterAgenda(groups,{rows,projects:[],type,query:""});
+  assert.equal(filter("Cotización").filtered.week.length,1);
+  assert.equal(filter("Cotización").completed.length,0);
+  assert.equal(filter("Reunión").completed.length,1);
 });
